@@ -1,7 +1,7 @@
 # Binding soundness of sender-constrained API requests: artifact
 
-Anonymous artifact for the submission *"Proof ≠ Execution: Measuring and Restoring Binding
-Soundness of Sender-Constrained API Requests in Layered Deployments"*. It contains the
+Anonymous artifact for the submission *"Proof ≠ Execution: Sender-Constrained Proofs Do Not Bind the Operation in
+Single-Endpoint and Layered APIs"*. It contains the
 differential harness, every experiment's configuration, scripts, analysis and raw logs, and the
 scripts that regenerate every figure. Every number in the paper is a LaTeX macro in
 [`provenance/numbers.tex`](provenance/numbers.tex). Each macro's comment names the file in this
