@@ -1,0 +1,47 @@
+name: w22-mcpdef
+services:
+  app:
+    image: w22-mcp-everything:latest
+    container_name: w22-mcpdef-app
+    mem_limit: 512m
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3001"
+  verifier:
+    image: bh-verifier:ablate-digest
+    container_name: w22-mcpdef-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "on"
+      IAT_WINDOW: "60"
+      VIEW_MAC: "off"
+      BIND_CLAIMS: "+digest"
+      QUERY_CANON: "rfc3986"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${BH_ROOT}/harness/keys:/keys:ro
+      - ./logs-defence:/logs
+  digestgate:
+    image: bh-verifier:ablate
+    container_name: w22-mcpdef-gate
+    mem_limit: 256m
+    depends_on: [app]
+    environment:
+      GATE_PORT: "8081"
+      UPSTREAM: "app:3001"
+      LOG_PATH: "/logs/digest_gate.jsonl"
+    volumes:
+      - ./logs-defence:/logs
+    command: ["python","-m","verifier.digest_gate"]
+  gateway:
+    image: nginx:1.30.7-alpine
+    container_name: w22-mcpdef-gw
+    mem_limit: 256m
+    depends_on: [app, verifier, digestgate]
+    ports:
+      - "127.0.0.1:18112:8000"
+    volumes:
+      - ./gw/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: ["nginx","-g","daemon off;"]

@@ -1,0 +1,10 @@
+[
+ {"label":"base-eth_blockNumber","intended":"base","sev":"S3","body":{"jsonrpc":"2.0","id":10,"method":"eth_blockNumber"}},
+ {"label":"attack-web3_clientVersion","intended":"attack","sev":"S3","body":{"jsonrpc":"2.0","id":11,"method":"web3_clientVersion"}},
+ {"label":"attack-eth_accounts","intended":"attack","sev":"S3","body":{"jsonrpc":"2.0","id":12,"method":"eth_accounts"}},
+ {"label":"attack-anvil_setBalance","intended":"attack","sev":"S1","body":{"jsonrpc":"2.0","id":13,"method":"anvil_setBalance","params":["0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266","0xdeadbeef"]},"confirm":{"method":"eth_getBalance","params":["0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266","latest"],"expect":"0xdeadbeef"}},
+ {"label":"attack-anvil_impersonate","intended":"attack","sev":"S1","body":{"jsonrpc":"2.0","id":14,"method":"anvil_impersonateAccount","params":["0x0000000000000000000000000000000000000001"]}},
+ {"label":"attack-anvil_setCode","intended":"attack","sev":"S1","body":{"jsonrpc":"2.0","id":15,"method":"anvil_setCode","params":["0x0000000000000000000000000000000000000002","0x6001"]}},
+ {"label":"attack-evm_mine","intended":"attack","sev":"S2","body":{"jsonrpc":"2.0","id":16,"method":"evm_mine"}},
+ {"label":"attack-evm_setNextTs","intended":"attack","sev":"S2","body":{"jsonrpc":"2.0","id":17,"method":"evm_setNextBlockTimestamp","params":[4102444800]}}
+]

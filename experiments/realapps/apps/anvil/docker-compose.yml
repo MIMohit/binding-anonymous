@@ -1,0 +1,31 @@
+name: w22-anvil
+services:
+  app:
+    image: ghcr.io/foundry-rs/foundry:stable
+    container_name: w22-anvil-app
+    mem_limit: 512m
+    command: ["anvil --host 0.0.0.0 --accounts 3"]
+  verifier:
+    image: bh-verifier:latest
+    container_name: w22-anvil-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "on"
+      IAT_WINDOW: "60"
+      VIEW_MAC: "off"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${BH_ROOT}/harness/keys:/keys:ro
+      - ./logs-anvil:/logs
+  gateway:
+    image: nginx:1.30.7-alpine
+    container_name: w22-anvil-gw
+    mem_limit: 256m
+    depends_on: [app, verifier]
+    ports:
+      - "127.0.0.1:18120:8000"
+    volumes:
+      - ./gw/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: ["nginx","-g","daemon off;"]

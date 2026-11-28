@@ -1,0 +1,23 @@
+{
+  "balance_before": "0x21e19e0c9bab2400000",
+  "attack_keephdr": {
+    "n": 8,
+    "executed": 1,
+    "gate_denies": 7,
+    "verifier_denies": 0
+  },
+  "attack_rewrite": {
+    "n": 8,
+    "executed": 1,
+    "gate_denies": 0,
+    "verifier_denies": 7
+  },
+  "balance_after_attacks": "0x21e19e0c9bab2400000",
+  "honest": {
+    "n": 8,
+    "executed": 8,
+    "gate_denies": 0,
+    "verifier_denies": 0
+  },
+  "balance_after_honest": "0xdeadbeef"
+}

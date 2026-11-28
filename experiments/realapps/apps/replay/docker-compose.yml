@@ -1,0 +1,22 @@
+name: w22-replay
+services:
+  verA:
+    image: bh-verifier:latest
+    container_name: w22-replay-verA
+    mem_limit: 256m
+    environment: { JTI_CACHE: "on", IAT_WINDOW: "300", HTU_CANON: "rfc3986", AS_PUB_JWK: "/keys/as_pub.jwk", LOG_PATH: "/logs/verA.jsonl" }
+    volumes: [ "${BH_ROOT}/harness/keys:/keys:ro", "./logs-replay:/logs" ]
+  verB:
+    image: bh-verifier:latest
+    container_name: w22-replay-verB
+    mem_limit: 256m
+    environment: { JTI_CACHE: "on", IAT_WINDOW: "300", HTU_CANON: "rfc3986", AS_PUB_JWK: "/keys/as_pub.jwk", LOG_PATH: "/logs/verB.jsonl" }
+    volumes: [ "${BH_ROOT}/harness/keys:/keys:ro", "./logs-replay:/logs" ]
+  gateway:
+    image: nginx:1.30.7-alpine
+    container_name: w22-replay-gw
+    mem_limit: 256m
+    depends_on: [verA, verB]
+    ports: [ "127.0.0.1:18130:8000" ]
+    volumes: [ "./gw/nginx.conf:/etc/nginx/nginx.conf:ro" ]
+    command: ["nginx","-g","daemon off;"]
