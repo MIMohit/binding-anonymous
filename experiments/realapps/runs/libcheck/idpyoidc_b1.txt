@@ -1,0 +1,14 @@
+Container: w24-lib-idpyoidc  (python:3.12-slim, mem 1g)
+Library: idpyoidc 5.0.0 (IdentityPython) — server.oauth2.add_on.dpop.userinfo_post_parse_request
+         (the function documented "for DPoP-protected resources").
+How URI obtained: CALLER-SUPPLIED http_info["url"] dict (app/framework builds it).
+htu check: _dpop["htu"] != _http_info["url"].split('?')[0]  -> strips QUERY only, KEEPS fragment
+           => NOT RFC 9449 §4.3 conformant (RFC says ignore query AND fragment).
+Note: idpyoidc also computes ath as sha256(token).hexdigest() (hex, not base64url) - we matched it.
+
+idpyoidc 5.0.0
+control same  (proof /r/1, request /r/1)     : ACCEPTED   (proof htu=https://api.test/r/1  request url=https://api.test/r/1)
+B1 fragment   (proof /r/1, request /r/1#/sub): REJECTED   ValueError: htu in DPoP does not match the HTTP URI   (proof htu=https://api.test/r/1  request url=https://api.test/r/1#/sub)
+control other (proof /r/1, request /r/2#/sub): REJECTED   ValueError: htu in DPoP does not match the HTTP URI   (proof htu=https://api.test/r/1  request url=https://api.test/r/2#/sub)
+
+RESULT: {"same_path":"ACCEPTED","b1_fragment":"REJECTED","other_path":"REJECTED"}

@@ -140,7 +140,7 @@ async function respond (req, res, opId, template, params) {
     let vm, vu
     if (VERIFY_MODE === 'origin-raw') { vm = req.bh.rawMethod; vu = req.bh.rawTarget } else {
       const _r = pathmapRules(); vm = req.method
-      vu = _r === null ? canonicalPath(template, params) : viewmac.toPublic(viewmac.substitutePm(template, params, DEFENCE_WILDCARDS), _r)
+      vu = (_r === null || viewmac.hasDotSegment(params, DEFENCE_WILDCARDS)) ? canonicalPath(template, params) : viewmac.toPublic(viewmac.substitutePm(template, params, DEFENCE_WILDCARDS), _r)  // W24: dot guard
     }
     const ok = await callVerifier(vm, vu, req.headers.host || '', req.headers)
     if (!ok) {

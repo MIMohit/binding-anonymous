@@ -1,0 +1,13 @@
+id: w23-e7pm-dapm-ngx-fastapi-ovon
+gateway: nginx
+profile: recommended
+placement: origin
+framework: fastapi
+executor_image: bh-exec-fastapi:pathmap
+override: 'on'
+verifier:
+  image: bh-verifier:latest
+  canon: rfc3986
+  view_mac: 'off'
+host_port: 29506
+verify_mode: origin-routed

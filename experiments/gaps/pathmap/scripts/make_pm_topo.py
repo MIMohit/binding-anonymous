@@ -1,4 +1,5 @@
-"""W23: write one path-map topology YAML. cfg in {dapm, dbpm, da, db}. nginx only.
+"""W23: write one path-map topology YAML. cfg in {dapm, dbpm, da, db, bedge}. nginx only.
+  bedge B-edge control (edge verifier, :v2 executor, no defence) -- the FRR attribution baseline (added W24)
   dbpm  D-B + path map  edge, executor :pathmap (DEFENCE=db via VERIFY_MODE=off), verifier VIEW_MAC=on
   dapm  D-A + path map  origin, VERIFY_MODE=origin-routed, executor :pathmap (DEFENCE=off), recommended profile
   db/da  controls using the shipped :defence / :v2 images (no path map) for the before/after contrast

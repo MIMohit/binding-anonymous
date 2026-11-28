@@ -1,0 +1,204 @@
+diff -ru orig/packages/middleware/express/src/auth/dpopAuth.ts new/packages/middleware/express/src/auth/dpopAuth.ts
+--- a/packages/middleware/express/src/auth/dpopAuth.ts	2026-11-28 21:13:59
++++ b/packages/middleware/express/src/auth/dpopAuth.ts	2026-11-28 21:16:10
+@@ -43,15 +43,22 @@
+     // Destructure at creation so a plain-JS caller passing undefined or malformed options crashes
+     // at startup, not on the first request.
+     const { verifier, requiredScopes = [], resourceMetadataUrl, expectedResource, iatSkewSeconds, nonce } = options;
+-    const resolved = { verifier, requiredScopes, resourceMetadataUrl, expectedResource, iatSkewSeconds, nonce };
++    const { requireContentDigest, requireMcpBinding } = options;
++    const resolved = { verifier, requiredScopes, resourceMetadataUrl, expectedResource, iatSkewSeconds, nonce, requireContentDigest, requireMcpBinding };
+     return async (req, res, next) => {
+         try {
++            // Raw body (requires `express.raw` in front) so `requireContentDigest` can bind the
++            // exact bytes; `req.body` is a Buffer only when the app mounted a raw/text parser.
++            const content = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : undefined;
+             req.auth = await verifyDpopToken(
+                 {
+                     authorization: req.headers.authorization,
+                     dpop: req.headers.dpop,
+                     method: req.method,
+-                    url: reconstructRequestUrl(req)
++                    url: reconstructRequestUrl(req),
++                    content,
++                    mcpMethod: req.get('mcp-method'),
++                    mcpName: req.get('mcp-name')
+                 },
+                 resolved
+             );
+diff -ru orig/packages/server/src/server/middleware/dpop.ts new/packages/server/src/server/middleware/dpop.ts
+--- a/packages/server/src/server/middleware/dpop.ts	2026-11-28 21:13:59
++++ b/packages/server/src/server/middleware/dpop.ts	2026-11-28 21:16:10
+@@ -62,7 +62,25 @@
+     return base64UrlEncode(new Uint8Array(digest));
+ }
+ 
++/** Standard (non-url) base64 with padding — used for the RFC 9530 Content-Digest field value. */
++function base64Encode(bytes: Uint8Array): string {
++    let binary = '';
++    for (const byte of bytes) binary += String.fromCodePoint(byte);
++    return btoa(binary);
++}
++
+ /**
++ * RFC 9530 `Content-Digest` field value for the request content, single `sha-256` member:
++ * `sha-256=:<base64(SHA-256(content))>:`. Used by the optional request-binding check added for
++ * MCP's single-endpoint body-dispatch shape (see {@linkcode VerifyDpopProofOptions.requireContentDigest}).
++ */
++export async function contentDigestSha256(content: string | Uint8Array): Promise<string> {
++    const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content;
++    const digest = await crypto.subtle.digest('SHA-256', bytes as Uint8Array);
++    return `sha-256=:${base64Encode(new Uint8Array(digest))}:`;
++}
++
++/**
+  * RFC 7638 JWK SHA-256 thumbprint: SHA-256 over the JSON serialization of exactly the key type's
+  * required members, included with no whitespace and in the lexicographic member order RFC 7638
+  * §3.2 (and RFC 8037 §2 for OKP) mandates. `Object.fromEntries`/object-literal insertion order
+@@ -239,6 +257,29 @@
+     iatSkewSeconds?: number;
+     /** Server-provided nonce requirement (RFC 9449 §9). Omit to not require a nonce. */
+     nonce?: DpopNonceState;
++
++    /**
++     * Optional request-body binding (NOT part of RFC 9449 / SEP-1932; off by default). The exact
++     * request bytes, so the proof can be bound to the JSON-RPC body on a single-endpoint transport
++     * (MCP routes every operation as `POST /mcp` and selects it by the body, which `htm`/`htu` do
++     * not cover). Pass together with {@linkcode requireContentDigest}.
++     */
++    content?: string | Uint8Array;
++    /**
++     * When set, require a signed `cdig` claim equal to the RFC 9530 `Content-Digest` of
++     * {@linkcode content}. Rejects a proof replayed against a different body. Off by default.
++     */
++    requireContentDigest?: boolean;
++    /** Request `Mcp-Method` header value (SEP-2243), for {@linkcode requireMcpBinding}. */
++    mcpMethod?: string;
++    /** Request `Mcp-Name` header value (SEP-2243), for {@linkcode requireMcpBinding}. */
++    mcpName?: string;
++    /**
++     * When set, require signed `mcpm`/`mcpn` claims equal to the request's `Mcp-Method`/`Mcp-Name`
++     * headers (SEP-2243). Cheaper than {@linkcode requireContentDigest} (no body hash) but binds
++     * only the operation, not its arguments. Off by default.
++     */
++    requireMcpBinding?: boolean;
+ }
+ 
+ /** The subset of a verified proof's claims a caller (e.g. replay-protection logic) might need. */
+@@ -274,6 +315,7 @@
+  */
+ export async function verifyDpopProof(options: VerifyDpopProofOptions): Promise<VerifiedDpopProof> {
+     const { proof, method, url, accessToken, iatSkewSeconds = 300, nonce } = options;
++    const { content, requireContentDigest, mcpMethod, mcpName, requireMcpBinding } = options;
+ 
+     if (proof === undefined) {
+         throw invalidProof('missing DPoP proof header');
+@@ -342,6 +384,24 @@
+         const expectedAth = await accessTokenHash(accessToken);
+         if (payload.ath !== expectedAth) {
+             throw invalidProof("DPoP proof 'ath' does not match the presented access token");
++        }
++    }
++
++    if (requireContentDigest) {
++        const expectedDigest = await contentDigestSha256(content ?? '');
++        if (typeof payload.cdig !== 'string' || payload.cdig !== expectedDigest) {
++            throw invalidProof("DPoP proof 'cdig' does not match the request body Content-Digest (RFC 9530)");
++        }
++    }
++
++    if (requireMcpBinding) {
++        if (typeof payload.mcpm !== 'string' || payload.mcpm !== mcpMethod) {
++            throw invalidProof("DPoP proof 'mcpm' does not match the request Mcp-Method header");
++        }
++        const boundName = typeof payload.mcpn === 'string' ? payload.mcpn : undefined;
++        const headerName = mcpName === undefined || mcpName === '' ? undefined : mcpName;
++        if (boundName !== headerName) {
++            throw invalidProof("DPoP proof 'mcpn' does not match the request Mcp-Name header");
+         }
+     }
+ 
+diff -ru orig/packages/server/src/server/middleware/dpopAuth.ts new/packages/server/src/server/middleware/dpopAuth.ts
+--- a/packages/server/src/server/middleware/dpopAuth.ts	2026-11-28 21:13:59
++++ b/packages/server/src/server/middleware/dpopAuth.ts	2026-11-28 21:16:10
+@@ -45,6 +45,15 @@
+         issue(): string;
+     } & DpopNonceState;
+ 
++    /**
++     * Optional request binding for single-endpoint transports (MCP: every op is `POST /mcp`,
++     * selected by the body, which `htm`/`htu` do not cover). `requireContentDigest` binds the exact
++     * body via an RFC 9530 `cdig` claim; `requireMcpBinding` binds the SEP-2243 `Mcp-Method`/`Mcp-Name`
++     * headers via `mcpm`/`mcpn` claims. Both off by default (plain RFC 9449 behavior preserved).
++     */
++    requireContentDigest?: boolean;
++    requireMcpBinding?: boolean;
++
+     // TODO: there's no equivalent hook here for jti-replay tracking (see the TODO on the `jti`
+     // check in dpop.ts) — nonce gets a first-class option, jti-uniqueness doesn't yet. A caller
+     // who wants both has to bypass requireDpopAuth/verifyDpopToken and re-implement this gate.
+@@ -63,6 +72,12 @@
+     method: string;
+     /** Full URL the request arrived at — the value the proof's `htu` claim must match. */
+     url: string | URL;
++    /** Raw request body bytes, for {@linkcode DpopAuthOptions.requireContentDigest}. */
++    content?: string | Uint8Array;
++    /** Request `Mcp-Method` header value, for {@linkcode DpopAuthOptions.requireMcpBinding}. */
++    mcpMethod?: string;
++    /** Request `Mcp-Name` header value, for {@linkcode DpopAuthOptions.requireMcpBinding}. */
++    mcpName?: string;
+ }
+ 
+ /**
+@@ -83,6 +98,7 @@
+  */
+ export async function verifyDpopToken(request: DpopRequest, options: DpopAuthOptions): Promise<AuthInfo> {
+     const { verifier, requiredScopes = [], expectedResource, iatSkewSeconds, nonce } = options;
++    const { requireContentDigest, requireMcpBinding } = options;
+ 
+     if (!request.authorization) {
+         throw new OAuthError(OAuthErrorCode.InvalidToken, 'Missing Authorization header');
+@@ -103,7 +119,12 @@
+         url: request.url,
+         accessToken: token,
+         iatSkewSeconds,
+-        nonce
++        nonce,
++        content: request.content,
++        requireContentDigest,
++        mcpMethod: request.mcpMethod,
++        mcpName: request.mcpName,
++        requireMcpBinding
+     });
+ 
+     // RFC 9449 §4.3 step 12b: the proof's key must be the one this token is bound to. A verifier
+@@ -198,7 +219,8 @@
+     // Destructure at creation so a plain-JS caller passing undefined or malformed options crashes
+     // at startup, not on the first request.
+     const { verifier, requiredScopes = [], resourceMetadataUrl, expectedResource, iatSkewSeconds, nonce } = options;
+-    const resolved = { verifier, requiredScopes, resourceMetadataUrl, expectedResource, iatSkewSeconds, nonce };
++    const { requireContentDigest, requireMcpBinding } = options;
++    const resolved = { verifier, requiredScopes, resourceMetadataUrl, expectedResource, iatSkewSeconds, nonce, requireContentDigest, requireMcpBinding };
+     return async request => {
+         // Outside the try: a wrong-framework misuse (no web-standard Request) should throw
+         // loudly, not surface as a 500 challenge.
+@@ -207,9 +229,18 @@
+         // `http` which keeps the first) — verifyDpopProof's own comma check catches a genuine
+         // duplicate DPoP header this way; a single proof JWT never contains a comma.
+         const dpop = request.headers.get('dpop') ?? undefined;
++        const content = requireContentDigest ? new Uint8Array(await request.clone().arrayBuffer()) : undefined;
+         try {
+             return await verifyDpopToken(
+-                { authorization: authorization || undefined, dpop, method: request.method, url: request.url },
++                {
++                    authorization: authorization || undefined,
++                    dpop,
++                    method: request.method,
++                    url: request.url,
++                    content,
++                    mcpMethod: request.headers.get('mcp-method') ?? undefined,
++                    mcpName: request.headers.get('mcp-name') ?? undefined
++                },
+                 resolved
+             );
+         } catch (error) {

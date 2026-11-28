@@ -151,12 +151,16 @@ public final class ViewMac {
         } else {
             enc = encSegment(v);
         }
-        return PCT25.matcher(enc).replaceAll("%$1");
+        return enc;  // W24: no %25XX collapse (Spring decodes route values)
     }
 
     public static String substitutePm(String template, Map<String, String> params, java.util.Set<String> wildcards) {
         String out = normaliseTemplate(template);
-        for (Map.Entry<String, String> e : params.entrySet()) out = out.replace("{" + e.getKey() + "}", encValue(e.getValue(), wildcards.contains(e.getKey())));
+        for (Map.Entry<String, String> e : params.entrySet()) {
+            String v = e.getValue(); boolean wc = wildcards.contains(e.getKey());
+            if (wc && v.startsWith("/") && out.contains("/{" + e.getKey() + "}")) v = v.substring(1);  // W24: Spring {*path}
+            out = out.replace("{" + e.getKey() + "}", encValue(v, wc));
+        }
         return out;
     }
 

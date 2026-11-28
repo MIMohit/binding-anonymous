@@ -1,0 +1,15 @@
+Container: w24-lib-nimbus  (maven:3.10.0-eclipse-temurin-21, mem 1g)
+Library: com.nimbusds:oauth2-oidc-sdk 11.26 (DPoP verifier Spring Security delegates to)
+Verifier API: DPoPProtectedResourceRequestVerifier.verify(httpMethod, URI httpURI, issuer, SignedJWT proof, DPoPAccessToken, cnf)
+How URI obtained: CALLER-SUPPLIED java.net.URI (Spring builds it from the HttpServletRequest).
+
+oauth2-oidc-sdk 11.26  nimbus-jose-jwt null
+control same  (proof /r/1, request /r/1)     : ACCEPTED   (proof htu=https://api.test/r/1  request uri=https://api.test/r/1)
+B1 fragment   (proof /r/1, request /r/1#/sub): ACCEPTED   (proof htu=https://api.test/r/1  request uri=https://api.test/r/1#/sub)
+control other (proof /r/1, request /r/2#/sub): REJECTED   InvalidDPoPProofException: Invalid DPoP proof: JWT htu claim has value https://api.test/r/1, must be https://api.test/r/2   (proof htu=https://api.test/r/1  request uri=https://api.test/r/2#/sub)
+
+RESULT: {"same_path":"ACCEPTED","b1_fragment":"ACCEPTED","other_path":"REJECTED"}
+
+NOTE: the other-path rejection message says the request URI normalized to base "https://api.test/r/2"
+(the "#/sub" fragment was dropped before comparison), proving the htu check is live and ONLY the
+fragment is ignored -> the /r/1#/sub acceptance is the RFC-9449 fragment-stripping behaviour.

@@ -196,7 +196,7 @@ def respond(request: Request, op_id: str, template: str, params: dict) -> JSONRe
             vm, vu = bh["raw_method"], bh["raw_target"]
         else:
             _rules = _pathmap_rules()
-            if _rules is None:
+            if _rules is None or viewmac.has_dot_segment(params, DEFENCE_WILDCARDS):  # W24: dot guard -> no-map view (fails closed)
                 vm, vu = method, canonical_path(template, params)
             else:
                 vm, vu = method, viewmac.to_public(viewmac.substitute_pm(template, params, DEFENCE_WILDCARDS), _rules)

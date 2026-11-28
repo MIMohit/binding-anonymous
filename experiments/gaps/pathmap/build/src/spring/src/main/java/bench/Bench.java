@@ -103,7 +103,9 @@ public final class Bench {
         if ("origin-routed".equals(VERIFY_MODE)) {
             method = req.getMethod();                 // effective (after HiddenHttpMethodFilter)
             java.util.List<String[]> _r = pathmapRules();
-            uri = _r == null ? substitute(template, params) : bench.defence.ViewMac.toPublic(bench.defence.ViewMac.substitutePm(template, params, DEFENCE_WILDCARDS), _r);
+            boolean _dot = false;  // W24: per-segment dot guard (wildcard values may span "/")
+            for (java.util.Map.Entry<String, String> _e : params.entrySet()) for (String _sg : (DEFENCE_WILDCARDS.contains(_e.getKey()) ? _e.getValue().split("/", -1) : new String[]{_e.getValue()})) if (".".equals(_sg) || "..".equals(_sg)) _dot = true;
+            uri = (_r == null || _dot) ? substitute(template, params) : bench.defence.ViewMac.toPublic(bench.defence.ViewMac.substitutePm(template, params, DEFENCE_WILDCARDS), _r);
         } else {                                      // origin-raw
             method = (String) req.getAttribute(A_RAW_METHOD);
             uri = (String) req.getAttribute(A_RAW_TARGET);

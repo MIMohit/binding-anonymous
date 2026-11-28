@@ -18,7 +18,8 @@ release images with locally generated test keys. No third-party system was teste
 | `prevalence/` | E1 (API-description detectors) and E2 (framework method override) pipelines, pins and outputs | §4 |
 | `experiments/kill`, `ext-gw`, `ext-fw`, `ext-routes`, `gaps`, `g3-apisix` | A_leak binding campaigns, reruns, ground truth, delta debugging | §6.1–6.2 |
 | `experiments/e4` | A_client authorization-soundness reproduction | §6.3 |
-| `experiments/realapps` | real applications: Gitea, MCP reference server, anvil (JSON-RPC), body-digest defence on MCP and anvil, two-replica replay test, `oauth4webapi` B1 check | §6.4, §9 |
+| `experiments/realapps` | real software: the official MCP TypeScript SDK DPoP gate (`apps/mcp-sdk-dpop`, with header-binding and body-digest fixes), Gitea, MCP reference server, anvil (JSON-RPC), body-digest defence on MCP and anvil, two-replica replay test, B1 survey of five DPoP libraries (`libcheck/`) | §3.4, §6.1, §6.4, §9 |
+| `experiments/gaps/pathmap` | path-map variant of D-A/D-B: false rejection and security re-run (`REPORT.md`) | §7 |
 | `experiments/defence`, `perf-server` | D-A / D-B / D-C security, false rejection, latency | §7 |
 | `experiments/ablation` | claim ablation (A1), primitive and profile ablations (A4, A5), `+query`/`+digest` verifier and minter | §8 |
 | `figures/` | figure scripts (`make_figs.py`, `make_figs2.py`) and `aggregate.json` | all figures |
@@ -81,6 +82,22 @@ files aside first if you want to keep them.
 
 `experiments/realapps/notes/*.md` describe each real-application run (topology, driver, expected
 output, and the recorded results). The anvil, replay and Gitea runs follow the same pattern.
+
+## The MCP SDK experiment
+
+`experiments/realapps/apps/mcp-sdk-dpop` tests the server-side DPoP gate of the official MCP TypeScript SDK
+(pull request #2630, head `ccd9f58366442433d4c04d59f91f7fedb3e6dc5b`, open at the time of writing). The SDK is
+not vendored; fetch the exact commit first, then build (the build runs only inside Docker):
+
+```sh
+git clone https://github.com/gbshankar/typescript-sdk /tmp/mcpsdk-src
+git -C /tmp/mcpsdk-src checkout ccd9f58366442433d4c04d59f91f7fedb3e6dc5b
+experiments/realapps/apps/mcp-sdk-dpop/build.sh          # baseline and patched images
+experiments/realapps/apps/mcp-sdk-dpop/run_experiment.sh # battery, replay, fixes, overhead
+```
+
+`sdk-cdig-mcpbind-fix.diff` is the additive patch (header-binding and body-digest options);
+`notes/mcp-sdk-dpop.md` gives the checks, results and limitations.
 
 ## Regenerating the figures
 

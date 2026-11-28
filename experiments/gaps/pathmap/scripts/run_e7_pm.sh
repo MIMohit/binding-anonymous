@@ -8,11 +8,12 @@ cfg=$1; fw=$2; src=$3
 G=../experiments/gaps/pathmap; D=$(cd ../experiments/defence && pwd); S=$D/scripts
 PY=orchestrator/.venv/bin/python
 id=w23-e7pm-$cfg-$src
-port=$(( 29600 + $(echo "$cfg-$src" | cksum | cut -d' ' -f1) % 180 ))
+# W24 fix: was 29600+%180, outside the allotted 29400-29549 range
+port=$(( 29400 + $(echo "$cfg-$src" | cksum | cut -d' ' -f1) % 150 ))
 Y=$G/topos/$id.yaml; out=$G/runs/e7/$cfg/$id
 mkdir -p $G/topos "$out"; rm -rf "$out"; mkdir -p "$out"
 ov=$(echo "$src" | grep -q ovon && echo on || echo off)
-python3 $G/scripts/make_pm_topo.py "$cfg" "$fw" "$id" "$port" > "$Y"
+$PY $G/scripts/make_pm_topo.py "$cfg" "$fw" "$id" "$port" > "$Y"
 # override is read from the YAML by the runner; set it to match the source
 sed -i '' "s/^override: .*/override: '$ov'/" "$Y"
 export BH_PROJECT_PREFIX=w23-bh-; proj=w23-bh-$id; t0=$(date +%s)

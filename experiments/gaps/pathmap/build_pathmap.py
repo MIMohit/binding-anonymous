@@ -23,7 +23,12 @@ SRC = HERE / "build" / "src"
 DOCKER_ENV = ("ROUTES=v2 VIEW_MAC_KEY=bh-test-view-mac-key "
               "DEFENCE_PATH_MAP=/pathmap.json DEFENCE_WILDCARDS=path")
 
-# Extra edits applied AFTER the base D-B EDITS. Each (relpath, old, new); old must occur exactly once.
+# Extra edits applied AFTER the base D-B EDITS.
+# W24 fix (D-A branch, all four): the path-map D-A view had NO dot-segment guard. With '/' kept literal in the
+# catch-all, path="reports/./logo.png" substituted to /files/reports/./logo.png, which the executor-side htu check
+# RFC 3986-normalises back to the proof's htu -> the G2-dot witnesses were REOPENED (E7: 12 extra hits). Now a
+# '.'/'..' (sub)segment makes the D-A view fall back to the no-map encoder ('/' -> %2F), which fails closed exactly
+# as D-A without the map did. D-B's check() already had this guard (view_param_dot_segment). Each (relpath, old, new); old must occur exactly once.
 PATHMAP_EDITS = {
 "fastapi": [
  # 0. derive DEFENCE from VERIFY_MODE: edge (off) -> D-B view MAC; origin-routed -> D-A only.
@@ -48,7 +53,7 @@ PATHMAP_EDITS = {
   '        else:\n            vm, vu = method, canonical_path(template, params)\n',
   '        else:\n'
   '            _rules = _pathmap_rules()\n'
-  '            if _rules is None:\n'
+  '            if _rules is None or viewmac.has_dot_segment(params, DEFENCE_WILDCARDS):  # W24: dot guard -> no-map view (fails closed)\n'
   '                vm, vu = method, canonical_path(template, params)\n'
   '            else:\n'
   '                vm, vu = method, viewmac.to_public(viewmac.substitute_pm(template, params, DEFENCE_WILDCARDS), _rules)\n'),
@@ -73,7 +78,7 @@ PATHMAP_EDITS = {
   "    let vm, vu\n"
   "    if (VERIFY_MODE === 'origin-raw') { vm = req.bh.rawMethod; vu = req.bh.rawTarget } else {\n"
   "      const _r = pathmapRules(); vm = req.method\n"
-  "      vu = _r === null ? canonicalPath(template, params) : viewmac.toPublic(viewmac.substitutePm(template, params, DEFENCE_WILDCARDS), _r)\n"
+  "      vu = (_r === null || viewmac.hasDotSegment(params, DEFENCE_WILDCARDS)) ? canonicalPath(template, params) : viewmac.toPublic(viewmac.substitutePm(template, params, DEFENCE_WILDCARDS), _r)  // W24: dot guard\n"
   "    }\n"),
 ],
 "spring": [
@@ -96,7 +101,19 @@ PATHMAP_EDITS = {
  ('src/main/java/bench/Bench.java',
   '            uri = substitute(template, params);\n',
   '            java.util.List<String[]> _r = pathmapRules();\n'
-  '            uri = _r == null ? substitute(template, params) : bench.defence.ViewMac.toPublic(bench.defence.ViewMac.substitutePm(template, params, DEFENCE_WILDCARDS), _r);\n'),
+  '            boolean _dot = false;  // W24: per-segment dot guard (wildcard values may span "/")\n'
+  '            for (java.util.Map.Entry<String, String> _e : params.entrySet()) for (String _sg : (DEFENCE_WILDCARDS.contains(_e.getKey()) ? _e.getValue().split("/", -1) : new String[]{_e.getValue()})) if (".".equals(_sg) || "..".equals(_sg)) _dot = true;\n'
+  '            uri = (_r == null || _dot) ? substitute(template, params) : bench.defence.ViewMac.toPublic(bench.defence.ViewMac.substitutePm(template, params, DEFENCE_WILDCARDS), _r);\n'),
+ # 4. (W24 fix) Spring PathPattern `{*path}` binds the catch-all WITH its leading '/'
+ #    (path="/reports/logo.png"), so "/files/{path}" became "/files//reports/logo.png" -> view_mac_mismatch
+ #    on every legitimate catch-all request. Drop that one leading '/' when the template already has "/{k}".
+ ('src/main/java/bench/defence/ViewMac.java',
+  '        for (Map.Entry<String, String> e : params.entrySet()) out = out.replace("{" + e.getKey() + "}", encValue(e.getValue(), wildcards.contains(e.getKey())));\n',
+  '        for (Map.Entry<String, String> e : params.entrySet()) {\n'
+  '            String v = e.getValue(); boolean wc = wildcards.contains(e.getKey());\n'
+  '            if (wc && v.startsWith("/") && out.contains("/{" + e.getKey() + "}")) v = v.substring(1);  // W24: Spring {*path}\n'
+  '            out = out.replace("{" + e.getKey() + "}", encValue(v, wc));\n'
+  '        }\n'),
 ],
 "aspnet": [
  # 0. DEFENCE from verifyMode
@@ -117,9 +134,24 @@ PATHMAP_EDITS = {
  ('Program.cs',
   '            uri = template;\n            foreach (var kv in pathParams) uri = uri.Replace("{" + kv.Key + "}", EncSegment(kv.Value));\n',
   '            var _r = pathmapRules();\n'
-  '            if (_r is null) { uri = template; foreach (var kv in pathParams) uri = uri.Replace("{" + kv.Key + "}", EncSegment(kv.Value)); }\n'
+  '            var _dot = pathParams.Any(kv => (defenceWildcards.Contains(kv.Key) ? kv.Value.Split(\'/\') : new[] { kv.Value }).Any(sg => sg == "." || sg == ".."));  // W24: dot guard\n'
+  '            if (_r is null || _dot) { uri = template; foreach (var kv in pathParams) uri = uri.Replace("{" + kv.Key + "}", EncSegment(kv.Value)); }\n'
   '            else uri = Bench.Defence.ViewMac.ToPublic(Bench.Defence.ViewMac.SubstitutePm(template, pathParams, defenceWildcards), _r);\n'),
 ],
+}
+
+# W24 fix (security): the viewmac path-map encoder collapsed EVERY %25XX back to %XX (meant for Kestrel keeping
+# %2F encoded). In D-A+pm that let a proof for /accounts/acc%2Dalice%2D1 (== acc-alice-1) be accepted for a request
+# to /accounts/acc%252Dalice%252D1, which executes the literal id "acc%2Dalice%2D1" on all four frameworks (probe:
+# runs-prefix/probe). Fix: no collapse at all where the framework decodes route values (fastapi, express, spring);
+# on aspnet collapse ONLY %252F -> %2F (Kestrel's single kept-encoded octet; the residual %2F/%252F ambiguity is
+# Kestrel's own: both reach the app as the same literal value).
+VIEWMAC_EDITS = {
+"fastapi": [("viewmac.py", '    return _PCT25.sub(r"%\\1", enc)\n', '    return enc  # W24: no %25XX collapse (Starlette decodes route values)\n')],
+"express": [("viewmac.js", "  return enc.replace(/%25([0-9A-Fa-f]{2})/g, '%$1')\n", "  return enc // W24: no %25XX collapse (Express decodes route values)\n")],
+"spring": [("src/main/java/bench/defence/ViewMac.java", '        return PCT25.matcher(enc).replaceAll("%$1");\n', '        return enc;  // W24: no %25XX collapse (Spring decodes route values)\n')],
+"aspnet": [("ViewMac.cs", 'static readonly Regex Pct25 = new("%25([0-9A-Fa-f]{2})", RegexOptions.CultureInvariant);',
+            'static readonly Regex Pct25 = new("%25(2[Ff])", RegexOptions.CultureInvariant);  // W24: only Kestrel\'s kept %2F')],
 }
 
 
@@ -133,6 +165,8 @@ def build(fw):
         p = b / rel; s = p.read_text(); assert s.count(old) == 1, ("base", fw, rel, old[:50]); p.write_text(s.replace(old, new))
     for rel, old, new in PATHMAP_EDITS[fw]:                 # W23 path-map wiring
         p = b / rel; s = p.read_text(); assert s.count(old) == 1, ("pm", fw, rel, old[:50]); p.write_text(s.replace(old, new))
+    for rel, old, new in VIEWMAC_EDITS[fw]:                 # W24 encoder fix on the COPIED viewmac
+        p = b / rel; s = p.read_text(); assert s.count(old) == 1, ("vm", fw, rel, old[:50]); p.write_text(s.replace(old, new))
     (b / "pathmap.json").write_text(json.dumps({"rules": []}) + "\n")
     df = b / "Dockerfile"; d = df.read_text()
     df.write_text(d + f"\nCOPY pathmap.json /pathmap.json\nENV {DOCKER_ENV}\n")

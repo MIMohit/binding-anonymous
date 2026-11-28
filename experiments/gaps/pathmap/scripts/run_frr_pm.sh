@@ -4,16 +4,18 @@
 #   push the scenario's public->internal map into the executor (docker cp /pathmap.json, read per request)
 #   -> send ONLY this scenario's legit requests -> down -> copy logs.
 # Isolating traffic to one scenario keeps the internal->public reverse map unambiguous.
-# Usage: run_frr_pm.sh <cfg:dapm|dbpm|da|db> <fw> <scenario-prefix> <mapfile>
+# Usage: run_frr_pm.sh <cfg:dapm|dbpm|da|db|bedge> <fw> <scenario-prefix> <mapfile>
+# W24 fix: make_pm_topo.py needs PyYAML -> run it with the orchestrator venv, not system python3.
 set -uo pipefail
-cfg=$1; fw=$2; scen=$3; mapfile=$4
+cfg=$1; fw=$2; scen=$3; mapfile=$4; tag=${5:-}   # W24: optional 5th arg = id suffix (e.g. a combined-map run)
 G=../experiments/gaps/pathmap; DS=../experiments/defence/scripts
 PY=orchestrator/.venv/bin/python
-id=w23-frrpm-$cfg-$fw-$scen
+# W24 fix: topology ids must match ^[a-z0-9][a-z0-9_-]*$ -> lowercase the scenario in the id.
+id=w23-frrpm-$cfg-$fw-$(echo "$scen" | tr "A-Z" "a-z")${tag:+-$tag}
 port=$(( 29400 + $(echo "$cfg-$fw-$scen" | cksum | cut -d' ' -f1) % 150 ))
 Y=$G/topos/$id.yaml; out=$G/runs/frr/$cfg/$id
 mkdir -p $G/topos "$out"; rm -rf "$out"; mkdir -p "$out"
-python3 $G/scripts/make_pm_topo.py "$cfg" "$fw" "$id" "$port" > "$Y"
+$PY $G/scripts/make_pm_topo.py "$cfg" "$fw" "$id" "$port" > "$Y"
 export BH_PROJECT_PREFIX=w23-bh-; proj=w23-bh-$id
 if ! $PY -m orchestrator.up $Y --stubs off --fresh-logs --timeout 300 > "$out/up.log" 2>&1; then
   echo "UP FAILED $id" | tee "$out/status.txt"; $PY -m orchestrator.down $Y >/dev/null 2>&1; rm -rf orchestrator/generated/$id; exit 1; fi

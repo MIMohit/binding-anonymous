@@ -1,0 +1,6 @@
+{"i": 0, "status": 200, "executed": true, "latency_ms": 2.116749994456768}
+{"i": 1, "status": 200, "executed": true, "latency_ms": 1.9865829963237047}
+{"i": 2, "status": 200, "executed": true, "latency_ms": 1.6887079691514373}
+{"i": 3, "status": 200, "executed": true, "latency_ms": 1.0901660425588489}
+{"i": 4, "status": 200, "executed": true, "latency_ms": 1.8905829638242722}
+{"summary": {"mode": "cdig", "n": 500, "executed": 500, "p50_ms": 1.366, "p95_ms": 3.983, "p99_ms": 7.552, "mean_ms": 1.822, "min_ms": 0.671, "max_ms": 18.837}}

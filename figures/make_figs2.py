@@ -546,7 +546,7 @@ def fig_defence_perf():
             assert int(sel[(fw, c)]["failed_checks"]) == 0, (fw, c)
 
     fig, (a, b, c3) = plt.subplots(1, 3, figsize=(COL2, 1.85),
-                                   gridspec_kw={"width_ratios": [1.25, 1, 1.05], "wspace": 0.42})
+                                   gridspec_kw={"width_ratios": [1.2, 1.2, 1.0], "wspace": 0.42})
     x = np.arange(len(DEF_CFG))
     bottom = np.zeros(len(DEF_CFG))
     totals = {}
@@ -566,18 +566,29 @@ def fig_defence_perf():
              bbox_to_anchor=(1.04, 1.08), fontsize=5.8)
     panel_label(a, "(a)")
 
-    p = np.array([100 * frr[c]["frr"] for c, _ in DEF_CFG])
-    lo = np.array([100 * frr[c]["lo"] for c, _ in DEF_CFG])
-    hi = np.array([100 * frr[c]["hi"] for c, _ in DEF_CFG])
-    cols = [PALETTE["blue_main"] if c.startswith("b") else PALETTE["red_strong"] for c, _ in DEF_CFG]
-    hat = ["" if c.startswith("b") else "////" for c, _ in DEF_CFG]
-    b.bar(x, p, 0.62, color=cols, edgecolor=EDGE, linewidth=EDGE_LW, hatch=hat)
-    b.errorbar(x, p, yerr=[np.clip(p - lo, 0, None), np.clip(hi - p, 0, None)], fmt="none",
+    # (b) attributable FRR: the six original configurations plus the path-map variants of D-A/D-B
+    #     (experiments/gaps/pathmap/analysis/frr_pm_summary.json, configs dapm/dbpm, ALL; Wilson CI recomputed)
+    pm = json.loads((EXP / "gaps" / "pathmap" / "analysis" / "frr_pm_summary.json").read_text())["configs"]
+    rows_b = [(c, n, frr[c]["att"], frr[c]["att_n"]) for c, n in DEF_CFG]
+    for code, name in (("dapm", "D-A+map"), ("dbpm", "D-B+map")):
+        a = pm[code]["ALL"]
+        lo_, hi_ = wilson(a["att"], a["n"])
+        assert abs(lo_ - a["lo"]) < 1e-9 and abs(hi_ - a["hi"]) < 1e-9, code
+        rows_b.append((code, name, a["att"], a["n"]))
+    xb = np.arange(len(rows_b))
+    p = np.array([100 * k / n for _, _, k, n in rows_b])
+    ci = [wilson(k, n) for _, _, k, n in rows_b]
+    lo = np.array([100 * l for l, _ in ci]); hi = np.array([100 * h for _, h in ci])
+    cols = [PALETTE["blue_main"] if c.startswith("b") else
+            (PALETTE["green_3"] if c.endswith("pm") else PALETTE["red_strong"]) for c, *_ in rows_b]
+    hat = ["" if c.startswith("b") else ("...." if c.endswith("pm") else "////") for c, *_ in rows_b]
+    b.bar(xb, p, 0.62, color=cols, edgecolor=EDGE, linewidth=EDGE_LW, hatch=hat)
+    b.errorbar(xb, p, yerr=[np.clip(p - lo, 0, None), np.clip(hi - p, 0, None)], fmt="none",
                ecolor="black", elinewidth=0.7, capsize=2, capthick=0.7)
-    for i, _ in enumerate(DEF_CFG):
-        b.text(x[i], hi[i] + 1.5, f"{p[i]:.0f}", ha="center", va="bottom", fontsize=6)
-    b.set_xticks(x)
-    b.set_xticklabels([n for _, n in DEF_CFG], rotation=30, ha="right", rotation_mode="anchor")
+    for i in range(len(rows_b)):
+        b.text(xb[i], hi[i] + 1.5, f"{p[i]:.0f}", ha="center", va="bottom", fontsize=6)
+    b.set_xticks(xb)
+    b.set_xticklabels([n for _, n, *_ in rows_b], rotation=35, ha="right", rotation_mode="anchor", fontsize=6.3)
     b.set_ylabel("false rejection (%, Wilson CI)")
     b.set_ylim(0, 60)
     b.text(0.03, 0.98, f"n = {frr['bedge']['att_n']} legit.\nrequests, NGINX",

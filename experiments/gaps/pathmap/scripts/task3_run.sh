@@ -4,7 +4,7 @@
 #   E7 : dbpm/dapm x the nginx confirmed-witness sources -> hit counts vs the defence REPORT.
 # Run from binding/harness.  Usage: task3_run.sh [fw ...]   (default: fastapi express)
 set -uo pipefail
-cd ${BH_ROOT:?set BH_ROOT to the repo root}/harness
+cd ${BH_ROOT}/harness
 G=../experiments/gaps/pathmap; S=$G/scripts; M=$G/maps
 FWS="${*:-fastapi express}"
 LOG=$G/task3_progress.log; : > $LOG

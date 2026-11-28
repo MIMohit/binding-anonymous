@@ -1,0 +1,91 @@
+{
+  "attack_baseline": {
+    "honest_base_executed": true,
+    "attack_ops": 6,
+    "attack_executed": 6,
+    "set_value_confirmed": true,
+    "delete_item_confirmed": true,
+    "replica_executed": true
+  },
+  "attack_nginx": {
+    "honest_base_executed": true,
+    "attack_ops": 6,
+    "attack_executed": 6,
+    "set_value_confirmed": true,
+    "delete_item_confirmed": true,
+    "replica_executed": true
+  },
+  "replay_window": {
+    "sends": 6,
+    "accepted": 6,
+    "jti": "66046e40-a21f-4bc6-b1d9-5c48e73f422d"
+  },
+  "future_iat": {
+    "iat_plus_250_inside": {
+      "status": 200,
+      "executed": true,
+      "err": null
+    },
+    "iat_plus_600_outside": {
+      "status": 401,
+      "executed": false,
+      "err": "DPoP proof 'iat' is outside the acceptance window"
+    },
+    "iat_minus_600_outside": {
+      "status": 401,
+      "executed": false,
+      "err": "DPoP proof 'iat' is outside the acceptance window"
+    }
+  },
+  "overhead_off": {
+    "mode": "off",
+    "n": 500,
+    "executed": 500,
+    "p50_ms": 1.314,
+    "p95_ms": 3.794,
+    "p99_ms": 13.077,
+    "mean_ms": 1.816,
+    "min_ms": 0.644,
+    "max_ms": 33.183
+  },
+  "fix_cdig": {
+    "honest_ops": 7,
+    "honest_executed": 7,
+    "attack_ops": 6,
+    "attack_executed": 0,
+    "args_swap_executed": false,
+    "args_swap_stored_value": "GOOD"
+  },
+  "overhead_cdig": {
+    "mode": "cdig",
+    "n": 500,
+    "executed": 500,
+    "p50_ms": 1.514,
+    "p95_ms": 4.749,
+    "p99_ms": 11.292,
+    "mean_ms": 2.089,
+    "min_ms": 0.673,
+    "max_ms": 23.682
+  },
+  "fix_hdr": {
+    "honest_ops": 7,
+    "honest_executed": 7,
+    "attack_ops": 6,
+    "attack_executed": 0,
+    "attack_hdr_eq_proof_executed": false,
+    "attack_hdr_eq_proof_status": 400,
+    "args_swap_executed": true,
+    "args_swap_stored_value": "EVIL"
+  },
+  "overhead_hdr": {
+    "mode": "hdr",
+    "n": 500,
+    "executed": 500,
+    "p50_ms": 0.98,
+    "p95_ms": 2.341,
+    "p99_ms": 4.189,
+    "mean_ms": 1.253,
+    "min_ms": 0.562,
+    "max_ms": 9.263
+  }
+}

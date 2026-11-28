@@ -69,7 +69,7 @@ def _encode_value(v, wildcard=False):
         enc = "/".join(quote(p, safe=SEGMENT_SAFE) for p in s.split("/"))
     else:
         enc = quote(s, safe=SEGMENT_SAFE)
-    return _PCT25.sub(r"%\1", enc)
+    return enc  # W24: no %25XX collapse (Starlette decodes route values)
 
 
 def substitute_pm(template, params, wildcards=frozenset()):

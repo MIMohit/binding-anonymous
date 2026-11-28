@@ -84,7 +84,7 @@ function toPublic (path, rules) {
 function encValue (v, wildcard) {
   const s = String(v)
   const enc = wildcard ? s.split('/').map(encSegment).join('/') : encSegment(s)
-  return enc.replace(/%25([0-9A-Fa-f]{2})/g, '%$1')
+  return enc // W24: no %25XX collapse (Express decodes route values)
 }
 
 function substitutePm (template, params, wildcards) {

@@ -154,7 +154,8 @@ async Task<IResult> Op(HttpContext ctx, string opId, string template, Dictionary
         {
             method = ctx.Request.Method;
             var _r = pathmapRules();
-            if (_r is null) { uri = template; foreach (var kv in pathParams) uri = uri.Replace("{" + kv.Key + "}", EncSegment(kv.Value)); }
+            var _dot = pathParams.Any(kv => (defenceWildcards.Contains(kv.Key) ? kv.Value.Split('/') : new[] { kv.Value }).Any(sg => sg == "." || sg == ".."));  // W24: dot guard
+            if (_r is null || _dot) { uri = template; foreach (var kv in pathParams) uri = uri.Replace("{" + kv.Key + "}", EncSegment(kv.Value)); }
             else uri = Bench.Defence.ViewMac.ToPublic(Bench.Defence.ViewMac.SubstitutePm(template, pathParams, defenceWildcards), _r);
         }
         else

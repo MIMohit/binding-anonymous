@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-HARNESS = Path(__file__).resolve().parents[3] / "harness"
+HARNESS = Path(__file__).resolve().parents[4] / "harness"  # W24 fix: was parents[3] (copied from experiments/defence, one level shallower)
 sys.path.insert(0, str(HARNESS))
 
 import mutator.base_ops as bo          # noqa: E402

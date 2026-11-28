@@ -24,7 +24,7 @@ from mutator.base_ops import BASE_OPS_BY_ID  # noqa: E402
 from rawhttp.client import send  # noqa: E402
 from runner.minter_adapter import get_minter  # noqa: E402
 
-SPEC = Path(__file__).resolve().parents[2] / "ext-routes" / "bench-api.v2.openapi.yaml"
+SPEC = Path(__file__).resolve().parents[3] / "ext-routes" / "bench-api.v2.openapi.yaml"  # W24 fix: was parents[2] (gaps/ext-routes, nonexistent)
 ORIGIN = "http://api.bench.test"
 DISPATCH = {"accountAction": "accountAction.freeze", "graphql": "graphql.getProfile"}
 ID_VARIANTS = {"pct-unreserved-upper": "acc%2Dalice%2D1", "pct-unreserved-lower": "acc%2dalice%2d1",

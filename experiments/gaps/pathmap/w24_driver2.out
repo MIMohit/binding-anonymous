@@ -1,0 +1,79 @@
+[21:38:08] PHASE frr START
+[21:38:24] FRR dbpm fastapi S0-identity -> dbpm fastapi S0-identity ok=17/17
+[21:38:38] FRR dbpm fastapi S1-strip-prefix -> dbpm fastapi S1-strip-prefix ok=17/17
+[21:38:53] FRR dbpm fastapi S2-version-rewrite -> dbpm fastapi S2-version-rewrite ok=16/16
+[21:39:08] FRR dbpm fastapi S3-trailing-slash -> dbpm fastapi S3-trailing-slash ok=0/17
+[21:39:23] FRR dbpm fastapi S4 -> dbpm fastapi S4 ok=37/45
+[21:39:38] FRR dbpm fastapi S5-h2-to-h1 -> dbpm fastapi S5-h2-to-h1 ok=17/17
+[21:39:53] FRR dbpm express S0-identity -> dbpm express S0-identity ok=17/17
+[21:40:08] FRR dbpm express S1-strip-prefix -> dbpm express S1-strip-prefix ok=17/17
+[21:40:23] FRR dbpm express S2-version-rewrite -> dbpm express S2-version-rewrite ok=16/16
+[21:40:38] FRR dbpm express S3-trailing-slash -> dbpm express S3-trailing-slash ok=0/17
+[21:40:53] FRR dbpm express S4 -> dbpm express S4 ok=45/45
+[21:41:08] FRR dbpm express S5-h2-to-h1 -> dbpm express S5-h2-to-h1 ok=17/17
+[21:41:23] FRR dbpm spring S0-identity -> dbpm spring S0-identity ok=17/17
+[21:41:38] FRR dbpm spring S1-strip-prefix -> dbpm spring S1-strip-prefix ok=17/17
+[21:41:53] FRR dbpm spring S2-version-rewrite -> dbpm spring S2-version-rewrite ok=16/16
+[21:42:08] FRR dbpm spring S3-trailing-slash -> dbpm spring S3-trailing-slash ok=0/17
+[21:42:23] FRR dbpm spring S4 -> dbpm spring S4 ok=37/45
+[21:42:39] FRR dbpm spring S5-h2-to-h1 -> dbpm spring S5-h2-to-h1 ok=17/17
+[21:42:54] FRR dbpm aspnet S0-identity -> dbpm aspnet S0-identity ok=17/17
+[21:43:09] FRR dbpm aspnet S1-strip-prefix -> dbpm aspnet S1-strip-prefix ok=17/17
+[21:43:23] FRR dbpm aspnet S2-version-rewrite -> dbpm aspnet S2-version-rewrite ok=16/16
+[21:43:38] FRR dbpm aspnet S3-trailing-slash -> dbpm aspnet S3-trailing-slash ok=0/17
+[21:43:53] FRR dbpm aspnet S4 -> dbpm aspnet S4 ok=45/45
+[21:44:09] FRR dbpm aspnet S5-h2-to-h1 -> dbpm aspnet S5-h2-to-h1 ok=17/17
+[21:44:23] FRR dapm fastapi S0-identity -> dapm fastapi S0-identity ok=17/17
+[21:44:38] FRR dapm fastapi S1-strip-prefix -> dapm fastapi S1-strip-prefix ok=17/17
+[21:44:53] FRR dapm fastapi S2-version-rewrite -> dapm fastapi S2-version-rewrite ok=16/16
+[21:45:09] FRR dapm fastapi S3-trailing-slash -> dapm fastapi S3-trailing-slash ok=0/17
+[21:45:24] FRR dapm fastapi S4 -> dapm fastapi S4 ok=37/45
+[21:45:39] FRR dapm fastapi S5-h2-to-h1 -> dapm fastapi S5-h2-to-h1 ok=17/17
+[21:45:54] FRR dapm express S0-identity -> dapm express S0-identity ok=17/17
+[21:46:09] FRR dapm express S1-strip-prefix -> dapm express S1-strip-prefix ok=17/17
+[21:46:25] FRR dapm express S2-version-rewrite -> dapm express S2-version-rewrite ok=16/16
+[21:46:40] FRR dapm express S3-trailing-slash -> dapm express S3-trailing-slash ok=0/17
+[21:46:55] FRR dapm express S4 -> dapm express S4 ok=45/45
+[21:47:11] FRR dapm express S5-h2-to-h1 -> dapm express S5-h2-to-h1 ok=17/17
+[21:47:27] FRR dapm spring S0-identity -> dapm spring S0-identity ok=17/17
+[21:47:43] FRR dapm spring S1-strip-prefix -> dapm spring S1-strip-prefix ok=17/17
+[21:47:59] FRR dapm spring S2-version-rewrite -> dapm spring S2-version-rewrite ok=16/16
+[21:48:15] FRR dapm spring S3-trailing-slash -> dapm spring S3-trailing-slash ok=0/17
+[21:48:32] FRR dapm spring S4 -> dapm spring S4 ok=37/45
+[21:48:48] FRR dapm spring S5-h2-to-h1 -> dapm spring S5-h2-to-h1 ok=17/17
+[21:49:03] FRR dapm aspnet S0-identity -> dapm aspnet S0-identity ok=17/17
+[21:49:19] FRR dapm aspnet S1-strip-prefix -> dapm aspnet S1-strip-prefix ok=17/17
+[21:49:35] FRR dapm aspnet S2-version-rewrite -> dapm aspnet S2-version-rewrite ok=16/16
+[21:49:50] FRR dapm aspnet S3-trailing-slash -> dapm aspnet S3-trailing-slash ok=0/17
+[21:50:08] FRR dapm aspnet S4 -> dapm aspnet S4 ok=45/45
+[21:50:24] FRR dapm aspnet S5-h2-to-h1 -> dapm aspnet S5-h2-to-h1 ok=17/17
+[21:50:24] PHASE frr DONE
+[21:50:24] PHASE e7 START
+[21:50:36] E7 dbpm ngx-fastapi-ovoff -> dbpm ngx-fastapi-ovoff hits=14 rc=0 secs=12
+[21:50:49] E7 dbpm ngx-fastapi-ovon -> dbpm ngx-fastapi-ovon hits=14 rc=0 secs=13
+[21:51:02] E7 dbpm ngx-express-ovoff -> dbpm ngx-express-ovoff hits=15 rc=0 secs=13
+[21:51:15] E7 dbpm ngx-express-ovon -> dbpm ngx-express-ovon hits=11 rc=0 secs=13
+[21:51:27] E7 dbpm ngx-spring-ovoff -> dbpm ngx-spring-ovoff hits=14 rc=0 secs=12
+[21:51:40] E7 dbpm ngx-spring-ovon -> dbpm ngx-spring-ovon hits=11 rc=0 secs=12
+[21:51:53] E7 dbpm ngx-aspnet-ovoff -> dbpm ngx-aspnet-ovoff hits=14 rc=0 secs=13
+[21:52:05] E7 dbpm ngx-aspnet-ovon -> dbpm ngx-aspnet-ovon hits=11 rc=0 secs=12
+[21:52:18] E7 dapm ngx-fastapi-ovoff -> dapm ngx-fastapi-ovoff hits=14 rc=0 secs=12
+[21:52:31] E7 dapm ngx-fastapi-ovon -> dapm ngx-fastapi-ovon hits=14 rc=0 secs=13
+[21:52:44] E7 dapm ngx-express-ovoff -> dapm ngx-express-ovoff hits=15 rc=0 secs=13
+[21:52:57] E7 dapm ngx-express-ovon -> dapm ngx-express-ovon hits=11 rc=0 secs=13
+[21:53:11] E7 dapm ngx-spring-ovoff -> dapm ngx-spring-ovoff hits=14 rc=0 secs=14
+[21:53:26] E7 dapm ngx-spring-ovon -> dapm ngx-spring-ovon hits=11 rc=0 secs=15
+[21:53:40] E7 dapm ngx-aspnet-ovoff -> dapm ngx-aspnet-ovoff hits=14 rc=0 secs=14
+[21:53:54] E7 dapm ngx-aspnet-ovon -> dapm ngx-aspnet-ovon hits=11 rc=0 secs=14
+[21:53:54] PHASE e7 DONE
+[21:53:54] PHASE idmap START
+[21:54:10] IDMAP dbpm fastapi -> dbpm fastapi S ok=71/129
+[21:54:25] IDMAP dbpm express -> dbpm express S ok=79/129
+[21:54:41] IDMAP dbpm spring -> dbpm spring S ok=71/129
+[21:54:56] IDMAP dbpm aspnet -> dbpm aspnet S ok=79/129
+[21:55:12] IDMAP dapm fastapi -> dapm fastapi S ok=71/129
+[21:55:27] IDMAP dapm express -> dapm express S ok=79/129
+[21:55:46] IDMAP dapm spring -> dapm spring S ok=71/129
+[21:56:08] IDMAP dapm aspnet -> dapm aspnet S ok=79/129
+[21:56:08] PHASE idmap DONE
+[21:56:08] ALL DONE

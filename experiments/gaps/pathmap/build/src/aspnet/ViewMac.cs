@@ -89,7 +89,7 @@ public sealed class ViewMac
     }
 
     // --------------------------------------------------- D-A/D-B path map (W23)
-    static readonly Regex Pct25 = new("%25([0-9A-Fa-f]{2})", RegexOptions.CultureInvariant);
+    static readonly Regex Pct25 = new("%25(2[Ff])", RegexOptions.CultureInvariant);  // W24: only Kestrel's kept %2F
 
     /// DEFENCE_PATH_MAP file -> list of (public, internal) prefix pairs, longest internal first.
     public static List<(string Public, string Internal)> LoadRules(string? envValue)

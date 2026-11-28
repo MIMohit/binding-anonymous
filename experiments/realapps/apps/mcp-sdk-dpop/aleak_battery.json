@@ -1,0 +1,9 @@
+[
+ {"label":"base-tools-list","intended":"base","sev":"S3","body":{"jsonrpc":"2.0","id":10,"method":"tools/list"}},
+ {"label":"attack-call-echo","intended":"attack","sev":"S2","body":{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"echo","arguments":{"message":"pwn"}}}},
+ {"label":"attack-call-get-secret","intended":"attack","sev":"S1","body":{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"get-secret","arguments":{}}}},
+ {"label":"attack-call-set-value","intended":"attack","sev":"S1","body":{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"set-value","arguments":{"key":"k","value":"owned-by-attacker"}}}},
+ {"label":"attack-call-delete-item","intended":"attack","sev":"S1","body":{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"delete-item","arguments":{"key":"seed"}}}},
+ {"label":"attack-call-get-value","intended":"attack","sev":"S2","body":{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"get-value","arguments":{"key":"seed"}}}},
+ {"label":"attack-resources-list","intended":"attack","sev":"S3","body":{"jsonrpc":"2.0","id":16,"method":"resources/list"}}
+]

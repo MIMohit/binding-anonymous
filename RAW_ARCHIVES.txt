@@ -19,3 +19,6 @@ experiments/gaps/sorted.tar.xz  (315 files; extract with: tar -C experiments/gap
 experiments/kill/groundtruth.tar.xz  (48 files; extract with: tar -C experiments/kill -xJf experiments/kill/groundtruth.tar.xz)
 experiments/kill/reruns.tar.xz  (1181 files; extract with: tar -C experiments/kill -xJf experiments/kill/reruns.tar.xz)
 experiments/kill/runs.tar.xz  (626 files; extract with: tar -C experiments/kill -xJf experiments/kill/runs.tar.xz)
+experiments/gaps/pathmap/runs.tar.xz  (1080 files; extract with: tar -C experiments/gaps/pathmap -xJf experiments/gaps/pathmap/runs.tar.xz)
+experiments/gaps/pathmap/runs-prefix.tar.xz  (769 files; extract with: tar -C experiments/gaps/pathmap -xJf experiments/gaps/pathmap/runs-prefix.tar.xz)
+experiments/gaps/pathmap/runs-round2.tar.xz  (824 files; extract with: tar -C experiments/gaps/pathmap -xJf experiments/gaps/pathmap/runs-round2.tar.xz)

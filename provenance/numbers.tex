@@ -386,3 +386,29 @@ reopen nothing}
 % ignored. RFC 9449 §4.3-conformant, not an artifact of our verifier.
 \newcommand{\LibDpopName}{\texttt{oauth4webapi}}
 \newcommand{\LibDpopVer}{3.8.9}
+% Official MCP TypeScript SDK DPoP gate (PR #2630, head ccd9f583, open) -- experiments/realapps/notes/mcp-sdk-dpop.md,
+% runs/mcp-sdk-dpop/{base,rerun1,rerun2}/summary.json (identical). One leaked tools/list proof (one jti) executes 6/6
+% other ops direct and behind nginx (get-secret, set-value, delete-item S1; state changes confirmed); a 2nd replica
+% accepts the same proof; the identical proof replayed 6x -> 6/6 accepted (no jti store, dpop.ts:317 TODO); iat +250 s
+% accepted (symmetric +-300 s window). Fix A (proof claims for SEP-2243 Mcp-Method/Mcp-Name) and Fix B (cdig body
+% digest): 0/6 attacks, 7/7 honest; A does not cover same-tool argument swap, B does. 500/500 honest calls per mode;
+% cdig adds ~0.15-0.25 ms p50, header binding within noise.
+\newcommand{\SdkHits}{6}
+\newcommand{\SdkStrong}{3}
+\newcommand{\SdkReplay}{6}
+\newcommand{\SdkFutureIat}{250}
+\newcommand{\SdkFixHonest}{7}
+\newcommand{\SdkOverheadN}{500}
+% B1 verifier half across real DPoP libraries (experiments/realapps/notes/lib-b1-survey.md; runs/libcheck/*_b1.txt):
+% oauth4webapi 3.8.9, Nimbus oauth2-oidc-sdk 11.26, Axis go-dpop 1.1.2 strip the fragment and ACCEPT /r/1#/sub for a
+% /r/1 proof (reject /r/2#/sub); idpyoidc 5.0.0 strips only the query (rejects); Spring Security 6.5.1 throws on any
+% fragment in the caller-supplied URI (rejects; stripping delegated upstream).
+\newcommand{\LibSurveyN}{5}
+\newcommand{\LibSurveyStrip}{3}
+% Path map for D-A/D-B (experiments/gaps/pathmap/REPORT.md, analysis/frr_pm_tables.md): same-day controls 216/500 = 43.2%;
+% per-scenario map 68/500 = 13.6% [10.9, 16.9] (all 68 = trailing-slash S3; S0+S4+S5 16/300 -> 0/300); one combined
+% S1+S2 map 432/500 = 86.4% [83.1, 89.1]; D-A+pm = D-B+pm in every cell. Security (NGINX sources): 104/169 residual,
+% identical to D-A/D-B, all G1 query/body.
+\newcommand{\PMFRR}{13.6\,\%}
+\newcommand{\PMFRRCI}{[10.9, 16.9]}
+\newcommand{\PMCombinedFRR}{86.4\,\%}
