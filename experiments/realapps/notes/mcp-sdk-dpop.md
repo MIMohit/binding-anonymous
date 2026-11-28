@@ -158,3 +158,55 @@ cd apps/mcp-sdk-dpop && ./build.sh         # builds w24-mcpsdk-app:{baseline,fix
 ./run_experiment.sh                        # base + 2 reruns, all scenarios + overhead; compose down each phase
 ```
 Driver `scripts/mcp_sdk_dpop_driver.py`; battery `apps/mcp-sdk-dpop/aleak_battery.json`.
+
+## Full request handler (createMcpHandler) — 2026-11-29
+
+**Why.** The run above used a ~90-line JSON-RPC dispatcher behind the PR's DPoP gate. To remove that
+caveat, the whole battery was repeated with every MCP request served by the SDK's own HTTP entry.
+
+**Topology.** `apps/mcp-sdk-dpop/server-full/server.mjs`: Express, `express.raw` on `/mcp`, the PR's
+`requireDpopAuth` (unchanged; sets `req.auth`), then
+`toNodeHandler(createMcpHandler(factory, { legacy: 'reject' }))` — the documented Express composition
+(`packages/server/src/server/createMcpHandler.ts:681`, `packages/middleware/node/src/toNodeHandler.ts:129`,
+which forwards `req.auth` as `authInfo`). The factory builds a real `McpServer` per request with the
+five tools registered via `registerTool` (schemas via `fromJsonSchema`) and a static resource; state
+lives outside the factory. The modern (2026-07-28) path is stateless: every request carries the
+`_meta` protocol envelope and the SEP-2243 headers `MCP-Protocol-Version`, `Mcp-Method` and, for
+`tools/call`, `Mcp-Name`. Images `w24-mcpsdk-full:{baseline,fixed}` (`Dockerfile.full`,
+`build-full.sh`); orchestration `run_experiment_full.sh`; driver `scripts/mcp_sdk_dpop_driver.py` with
+`FULL=1` (envelope + headers consistent with the body, as a body-swapping attacker sets them; `cdig`
+over the exact enveloped bytes; a tool result with `isError: true` is not counted as executed).
+
+**SEP-2243 enforcement by the handler (unpatched image)**
+(`runs/mcp-sdk-dpop-full/sep2243_enforcement_probe.txt`; check at `createMcpHandler.ts` ~L755,
+`validateStandardRequestHeaders`): `Mcp-Method` disagreeing with the body → 400 / `-32020`;
+`Mcp-Name` disagreeing → 400 / `-32020`; consistent headers → 200, executed. The handler enforces
+header == body, but the DPoP proof covers neither, so an attacker sets both consistently.
+
+**Results (base, rerun1, rerun2; categorical results identical across reps and identical to the
+minimal-dispatcher run).** `runs/mcp-sdk-dpop-full/{base,rerun1,rerun2}/summary.json`.
+
+| scenario | full handler | minimal dispatcher (above) |
+|---|---|---|
+| leaked `tools/list` proof, swapped bodies (direct) | **6/6 executed**; set-value and delete-item confirmed | 6/6 |
+| same, behind nginx | 6/6 | 6/6 |
+| same proof on a 2nd replica | accepted | accepted |
+| identical proof replayed ×6 | 6/6 accepted | 6/6 |
+| iat +250 s / +600 s / −600 s | accepted / rejected / rejected | same |
+| Fix B (cdig): honest / attacks / same-tool arg swap | 7/7 / 0/6 / rejected (GOOD kept) | same |
+| Fix A (hdr): honest / attacks / same-tool arg swap | 7/7 / 0/6 / **accepted (EVIL stored)** | same |
+| Fix A, attacker keeps `Mcp-Method: tools/list` | 401 (proof `mcpn` ≠ `Mcp-Name`) | 400 (server header==body) |
+
+Overhead (500 honest `tools/call` per mode; p50 / p95 / p99 ms):
+
+| rep | off | cdig | hdr |
+|---|---|---|---|
+| base | 1.97 / 4.06 / 7.12 | 1.81 / 4.13 / 7.33 | 1.75 / 3.31 / 4.81 |
+| rerun1 | 1.87 / 4.58 / 7.06 | 1.75 / 3.71 / 6.12 | 1.74 / 3.66 / 7.57 |
+| rerun2 | 1.67 / 3.39 / 7.37 | 1.75 / 3.32 / 4.52 | 1.65 / 3.44 / 5.16 |
+
+All 500/500 honest calls executed in every mode and rep. Through the full handler the per-request cost
+of both checks is within run-to-run noise (the handler's own work dominates; cdig hashes a ~250-byte body).
+
+**Remaining limitation.** Only the stateless modern path (`legacy: 'reject'`) was exercised; the
+2025-era stateful (session) path was not. The PR is unmerged; results apply to head `ccd9f583`.

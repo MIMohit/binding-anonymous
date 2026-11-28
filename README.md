@@ -92,9 +92,12 @@ not vendored; fetch the exact commit first, then build (the build runs only insi
 ```sh
 git clone https://github.com/gbshankar/typescript-sdk /tmp/mcpsdk-src
 git -C /tmp/mcpsdk-src checkout ccd9f58366442433d4c04d59f91f7fedb3e6dc5b
-experiments/realapps/apps/mcp-sdk-dpop/build.sh          # baseline and patched images
-experiments/realapps/apps/mcp-sdk-dpop/run_experiment.sh # battery, replay, fixes, overhead
+experiments/realapps/apps/mcp-sdk-dpop/build-full.sh          # images on the SDK's full request handler
+experiments/realapps/apps/mcp-sdk-dpop/run_experiment_full.sh # battery, replay, fixes, overhead (paper)
 ```
+
+`build.sh` / `run_experiment.sh` reproduce the earlier run behind a minimal JSON-RPC dispatcher; the paper
+reports the full-handler run (`createMcpHandler`, `runs/mcp-sdk-dpop-full/`), whose results are identical.
 
 `sdk-cdig-mcpbind-fix.diff` is the additive patch (header-binding and body-digest options);
 `notes/mcp-sdk-dpop.md` gives the checks, results and limitations.

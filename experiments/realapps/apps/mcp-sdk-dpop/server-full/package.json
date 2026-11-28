@@ -1,0 +1,13 @@
+{
+  "name": "@mcp-examples/w24-dpop-full",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "W24: MCP server on the SDK's full request handler (createMcpHandler + toNodeHandler) behind PR #2630 requireDpopAuth",
+  "dependencies": {
+    "@modelcontextprotocol/server": "workspace:*",
+    "@modelcontextprotocol/express": "workspace:*",
+    "@modelcontextprotocol/node": "workspace:*",
+    "express": "^5.1.0"
+  }
+}

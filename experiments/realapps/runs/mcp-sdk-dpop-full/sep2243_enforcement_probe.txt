@@ -1,0 +1,3 @@
+Mcp-Method mismatch -> 400 {"jsonrpc": "2.0", "error": {"code": -32020, "message": "Bad Request: the request headers and body disagree: the body names method tools/call but the Mcp-Method
+Mcp-Name mismatch   -> 400 {"jsonrpc": "2.0", "error": {"code": -32020, "message": "Bad Request: the request headers and body disagree: the body carries params.name=\"get-secret\" but the
+consistent headers  -> 200 executed

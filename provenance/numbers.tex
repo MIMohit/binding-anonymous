@@ -393,6 +393,10 @@ reopen nothing}
 % accepted (symmetric +-300 s window). Fix A (proof claims for SEP-2243 Mcp-Method/Mcp-Name) and Fix B (cdig body
 % digest): 0/6 attacks, 7/7 honest; A does not cover same-tool argument swap, B does. 500/500 honest calls per mode;
 % cdig adds ~0.15-0.25 ms p50, header binding within noise.
+% Repeated 2026-11-29 through the SDK's full HTTP entry (createMcpHandler + toNodeHandler, stateless 2026-07-28
+% path, real McpServer tools): identical categorical results across base+2 reruns and identical to the minimal
+% dispatcher run; handler enforces SEP-2243 header==body (400/-32020); both fixes within run-to-run noise.
+% runs/mcp-sdk-dpop-full/*/summary.json, notes/mcp-sdk-dpop.md 'Full request handler'.
 \newcommand{\SdkHits}{6}
 \newcommand{\SdkStrong}{3}
 \newcommand{\SdkReplay}{6}

@@ -33,7 +33,30 @@ from minter_ablate import tokens as MT
 
 ORIGIN = "http://api.bench.test"
 MCP_PATH = "/mcp"
-PROTO = "2025-06-18"
+# FULL=1: drive the SDK's full request handler (createMcpHandler, modern 2026-07-28 path, stateless).
+# Every request then carries the protocol _meta envelope and the SEP-2243 headers MCP-Protocol-Version,
+# Mcp-Method and (tools/call) Mcp-Name, set CONSISTENT with the body -- which is what an attacker who
+# swaps the body also does. The cdig digest is computed over the exact enveloped bytes that are sent.
+FULL = os.environ.get("FULL") == "1"
+PROTO = "2026-07-28" if FULL else "2025-06-18"
+AUTO = object()
+ENVELOPE = {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {"name": "w24-full", "version": "1"},
+            "io.modelcontextprotocol/clientCapabilities": {}}
+
+
+def wrap(body_obj):
+    """FULL mode: add the modern _meta envelope (deterministic key order)."""
+    if not FULL or "id" not in body_obj:
+        return body_obj
+    b = json.loads(json.dumps(body_obj))
+    params = b.setdefault("params", {})
+    params["_meta"] = dict(ENVELOPE)
+    return b
+
+
+def wire_bytes(body_obj):
+    return json.dumps(wrap(body_obj)).encode()
 HOST = "127.0.0.1"
 
 
@@ -44,6 +67,8 @@ def mint(*, cdig_body=None, mcpm=None, mcpn=None, iat_offset=0):
     extra = {}
     cd = None
     if cdig_body is not None:
+        if FULL:
+            cdig_body = wire_bytes(json.loads(cdig_body))
         cd = MD.content_digest(cdig_body)
         extra["cdig"] = cd
     if mcpm is not None:
@@ -70,8 +95,12 @@ def parse(body: bytes):
         return None
 
 
-def send(port, body_obj, authz, proof, *, mcp_method=None, mcp_name=None, timeout=20):
-    sent = json.dumps(body_obj).encode()
+def send(port, body_obj, authz, proof, *, mcp_method=AUTO, mcp_name=AUTO, timeout=20):
+    sent = wire_bytes(body_obj)
+    if mcp_method is AUTO:
+        mcp_method = body_obj.get("method") if FULL else None
+    if mcp_name is AUTO:
+        mcp_name = ((body_obj.get("params") or {}).get("name") if (FULL and body_obj.get("method") == "tools/call") else None)
     h = [("Host", "api.bench.test"), ("Authorization", authz), ("DPoP", proof),
          ("Content-Type", "application/json"),
          ("Accept", "application/json, text/event-stream"),
@@ -85,7 +114,10 @@ def send(port, body_obj, authz, proof, *, mcp_method=None, mcp_name=None, timeou
     r = P.send(HOST, port, raw, timeout=timeout)
     dt = time.perf_counter() - t0
     o = parse(r.body)
-    executed = (r.status < 400 and isinstance(o, dict) and o.get("result") is not None and "error" not in o)
+    res = o.get("result") if isinstance(o, dict) else None
+    # a tool failure is reported as a result with isError=true -- that is NOT an executed operation
+    executed = (r.status < 400 and res is not None and "error" not in o
+                and not (isinstance(res, dict) and res.get("isError") is True))
     err_msg = None
     if isinstance(o, dict) and "error" in o:
         e = o["error"]
@@ -130,6 +162,8 @@ def load_battery():
 
 
 def establish(port):
+    if FULL:
+        return None  # modern 2026-07-28 path is stateless: no initialize handshake
     init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
             "params": {"protocolVersion": PROTO, "capabilities": {}, "clientInfo": {"name": "w24", "version": "1"}}}
     authz, proof, _, _ = mint()

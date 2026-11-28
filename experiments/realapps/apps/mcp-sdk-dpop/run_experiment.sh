@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 RA="$(cd "$HERE/../.." && pwd)"                    # experiments/realapps
 RUNS="$RA/runs/mcp-sdk-dpop"
 HARNESS=${BH_ROOT}/harness
-PY=/tmp/harnessvenv/bin/python
+PY="${PY:-python3}"   # needs cryptography (harness/minter/requirements.txt)
 OVER_N="${OVER_N:-500}"
 
 drive() { PYTHONPATH="$HARNESS" BH_KEYS_DIR="$HARNESS/keys" PORT="$1" PORT2="$2" \
