@@ -545,7 +545,7 @@ def fig_defence_perf():
         for c in LAT_CFG:
             assert int(sel[(fw, c)]["failed_checks"]) == 0, (fw, c)
 
-    fig, (a, b, c3) = plt.subplots(1, 3, figsize=(COL2, 1.85),
+    fig, (a, b, c3) = plt.subplots(1, 3, figsize=(COL2, 1.7),
                                    gridspec_kw={"width_ratios": [1.2, 1.2, 1.0], "wspace": 0.42})
     x = np.arange(len(DEF_CFG))
     bottom = np.zeros(len(DEF_CFG))
@@ -560,11 +560,11 @@ def fig_defence_perf():
         a.text(x[i], bottom[i] + 4, str(int(bottom[i])), ha="center", va="bottom", fontsize=6)
     a.set_xticks(x)
     a.set_xticklabels([n for _, n in DEF_CFG], rotation=30, ha="right", rotation_mode="anchor")
-    a.set_ylabel("residual hits (229 witnesses)")
-    a.set_ylim(0, 360)
-    a.legend(ncol=2, loc="upper right", handlelength=1.2, columnspacing=0.6,
-             bbox_to_anchor=(1.04, 1.08), fontsize=5.8)
-    panel_label(a, "(a)")
+    a.set_ylabel("residual hits")
+    a.set_ylim(0, 260)
+    a.legend(ncol=3, loc="lower center", handlelength=1.2, columnspacing=0.6, handletextpad=0.4,
+             bbox_to_anchor=(0.55, 1.02), fontsize=5.8, borderaxespad=0)
+    panel_label(a, "(a)", x=-0.13, y=1.02)
 
     # (b) attributable FRR: the six original configurations plus the path-map variants of D-A/D-B
     #     (experiments/gaps/pathmap/analysis/frr_pm_summary.json, configs dapm/dbpm, ALL; Wilson CI recomputed)
@@ -589,11 +589,11 @@ def fig_defence_perf():
         b.text(xb[i], hi[i] + 1.5, f"{p[i]:.0f}", ha="center", va="bottom", fontsize=6)
     b.set_xticks(xb)
     b.set_xticklabels([n for _, n, *_ in rows_b], rotation=35, ha="right", rotation_mode="anchor", fontsize=6.3)
-    b.set_ylabel("false rejection (%, Wilson CI)")
-    b.set_ylim(0, 60)
-    b.text(0.03, 0.98, f"n = {frr['bedge']['att_n']} legit.\nrequests, NGINX",
-           transform=b.transAxes, va="top", fontsize=5.8, color=PALETTE["grey_dark"])
-    panel_label(b, "(b)")
+    b.set_ylabel("false rejection (%)")
+    b.set_ylim(0, 55)
+    b.text(0.5, 1.04, f"n = {frr['bedge']['att_n']} per configuration, NGINX",
+           transform=b.transAxes, ha="center", va="bottom", fontsize=5.8, color=PALETTE["grey_dark"])
+    panel_label(b, "(b)", x=-0.13, y=1.02)
 
     # (c) latency, p50 and p99, both frameworks
     groups = [("fastapi", "p50"), ("fastapi", "p99"), ("spring", "p50"), ("spring", "p99")]
@@ -609,19 +609,126 @@ def fig_defence_perf():
         c3.errorbar(xx, v, yerr=[v - lo_, hi_ - v], fmt="none", ecolor="black",
                     elinewidth=0.6, capsize=1.2, capthick=0.6)
     c3.set_yscale("log")
-    c3.set_ylim(0.5, 1e4)
+    c3.set_ylim(0.5, 3e3)
     c3.set_xticks(xg)
     c3.set_xticklabels(["p50", "p99", "p50", "p99"])
     for xc, name in ((0.5, "FastAPI"), (2.5, "Spring")):
         c3.text(xc, -0.2, name, transform=c3.get_xaxis_transform(), ha="center", va="top",
                 fontsize=7)
     c3.axvline(1.5, color=PALETTE["neutral"], lw=0.6, ls=":")
-    c3.set_ylabel("latency at 100 req/s (ms)")
-    c3.legend(loc="upper left", ncol=2, handlelength=1.2, columnspacing=0.6, fontsize=5.8,
-              bbox_to_anchor=(0.0, 1.06))
-    panel_label(c3, "(c)")
+    c3.set_ylabel("latency (ms)")
+    c3.legend(loc="lower center", ncol=4, handlelength=1.2, columnspacing=0.6, handletextpad=0.4,
+              fontsize=5.8, bbox_to_anchor=(0.5, 1.02), borderaxespad=0)
+    panel_label(c3, "(c)", x=-0.13, y=1.02)
     save(fig, "fig_defence_perf.pdf")
     return totals
+
+
+# ---------------------------------------------------------------------- 7-8 diagrams (Figures 1 and 2)
+# Drawn in matplotlib in the house style; sizes match the former TikZ figures so the layout is unchanged.
+from matplotlib.patches import FancyBboxPatch  # noqa: E402
+
+DIAG_FS = 6.4
+
+
+def _box(ax, x0, y0, w, h, text, fc="white", ec=EDGE, ls="-", fs=DIAG_FS, lw=0.7, **kw):
+    ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=0.12",
+                                fc=fc, ec=ec, ls=ls, lw=lw, zorder=2))
+    ax.text(x0 + w / 2, y0 + h / 2, text, ha="center", va="center", fontsize=fs, zorder=3,
+            linespacing=1.15, **kw)
+
+
+def _arrow(ax, xy0, xy1, color="black", ls="-", lw=0.8):
+    ax.annotate("", xy=xy1, xytext=xy0, zorder=1,
+                arrowprops=dict(arrowstyle="-|>,head_length=0.35,head_width=0.18", color=color,
+                                lw=lw, ls=ls, shrinkA=0, shrinkB=0))
+
+
+def _tag(ax, x, y, s, ha="center"):
+    ax.text(x, y, s, ha=ha, va="center", fontsize=DIAG_FS - 0.4, fontweight="bold",
+            color=PALETTE["red_strong"], zorder=4,
+            bbox=dict(boxstyle="round,pad=0.18", fc=PALETTE["red_1"], ec=PALETTE["red_strong"], lw=0.6))
+
+
+def _seq_text(ax, x, y, parts, **common):
+    """Place text pieces with different fonts one after another on a line (measured, not guessed)."""
+    fig = ax.figure
+    r = fig.canvas.get_renderer()
+    for s, kw in parts:
+        txt = ax.text(x, y, s, ha="left", va="center", **{**common, **kw})
+        bb = txt.get_window_extent(renderer=r).transformed(ax.transData.inverted())
+        x = bb.x1
+
+
+def fig_arch():
+    W, H = 10.0, 5.27
+    fig, ax = plt.subplots(figsize=(3.32, 1.75))
+    ax.set_xlim(0, W); ax.set_ylim(0, H); ax.set_axis_off()
+    fig.subplots_adjust(0, 0, 1, 1)
+    by, bh = 3.15, 1.2
+    _box(ax, 0.05, by, 1.9, bh, "Client $\\mathsf{C}$\nkey $k$, token $T$")
+    _box(ax, 3.45, by, 1.75, bh, "Gateway\n(+ PDP $\\mathsf{P}$)")
+    _box(ax, 6.85, by, 3.1, bh, "Executor $\\mathsf{E}$\noverride $\\rightarrow$ router\n$\\rightarrow$ handler")
+    _box(ax, 3.45, 1.45, 1.75, 1.05, "Verifier $\\mathsf{V}$\nAlg. 1 on $v(r)$")
+    _arrow(ax, (1.95, by + bh / 2), (3.45, by + bh / 2))
+    ax.text(2.7, by + bh / 2 + 0.17, "$r, T, \\pi$", ha="center", va="bottom", fontsize=DIAG_FS)
+    _arrow(ax, (5.2, by + bh / 2), (6.85, by + bh / 2))
+    ax.text(6.02, by + bh / 2 + 0.17, "$\\tau_D(r)$", ha="center", va="bottom", fontsize=DIAG_FS)
+    _arrow(ax, (4.05, by), (4.05, 2.5))
+    ax.text(3.95, 2.83, "edge: view\nheaders", ha="right", va="center", fontsize=DIAG_FS - 0.3)
+    _arrow(ax, (4.6, 2.5), (4.6, by))
+    ax.text(4.72, 2.83, "allow,\nX-Verified-*", ha="left", va="center", fontsize=DIAG_FS - 0.3,
+            family="monospace")
+    # origin placement: E calls V (dashed)
+    ax.plot([8.4, 8.4], [by, 1.97], color="black", lw=0.8, ls=(0, (3, 2)), zorder=1)
+    _arrow(ax, (8.4, 1.97), (5.2, 1.97), ls=(0, (3, 2)))
+    ax.text(8.52, 2.5, "origin:\n$\\mathsf{E}$ calls $\\mathsf{V}$", ha="left", va="center",
+            fontsize=DIAG_FS - 0.3)
+    ax.text(8.4, by + bh + 0.22, "$x(r)=(m_x,\\,\\mathit{route}_x,\\,op_x)$", ha="center", va="bottom",
+            fontsize=DIAG_FS)
+    _tag(ax, 9.75, by + bh + 0.05, "G1")
+    _tag(ax, 6.02, by + bh / 2 - 0.3, "G2")
+    _tag(ax, 3.45, by + bh + 0.05, "G3")
+    lf = PALETTE["red_1"] + "66"
+    _box(ax, 0.05, 1.95, 2.45, 0.85, "$\\mathcal{A}_{\\mathrm{leak}}$: replays one\nleaked $(T,\\pi)$",
+         fc=lf, ec=PALETTE["red_strong"], ls=(0, (3, 2)), fs=DIAG_FS - 0.3)
+    _box(ax, 0.05, 0.85, 2.45, 0.85, "$\\mathcal{A}_{\\mathrm{client}}$: signs\nany request",
+         fc=lf, ec=PALETTE["red_strong"], ls=(0, (3, 2)), fs=DIAG_FS - 0.3)
+    for i, (g, s) in enumerate([("G1", "query, body or override $\\notin\\mathit{Cov}$ select $op_x$"),
+                                ("G2", "$v(r)$ and $\\mathsf{E}$'s parse differ"),
+                                ("G3", "client sets a header a later hop trusts")]):
+        yy = 1.12 - i * 0.43
+        _tag(ax, 2.95, yy, g)
+        ax.text(3.32, yy, s, ha="left", va="center", fontsize=DIAG_FS - 0.3)
+    save(fig, "fig_arch.pdf")
+
+
+def fig_views():
+    W, H = 10.0, 3.65
+    fig, ax = plt.subplots(figsize=(2.93, 1.07))
+    ax.set_xlim(0, W); ax.set_ylim(0, H); ax.set_axis_off()
+    fig.subplots_adjust(0, 0, 1, 1)
+    ys = [2.75, 2.0, 1.25]
+    ax.add_patch(FancyBboxPatch((0.45, 0.85), 1.6, 2.35, boxstyle="round,pad=0,rounding_size=0.3",
+                                fc=PALETTE["neutral"] + "40", ec=EDGE, lw=0.7, zorder=1))
+    ax.text(1.25, 3.3, "$\\mathrm{Acc}_D(\\pi)$", ha="center", va="bottom", fontsize=DIAG_FS)
+    lx, rx = 1.7, 5.3
+    labels = [[("$op(\\pi)$, e.g. ", {}), ("deleteAccount", {"family": "monospace"})],
+              [("deleteStatement", {"family": "monospace"}), (" (G2)", {})],
+              [("accountAction.close", {"family": "monospace"}), (" (G1)", {})]]
+    for i, (y, lab, nm) in enumerate(zip(ys, labels, ["$r_\\pi$", "$r_1$", "$r_2$"])):
+        col = "black" if i == 0 else PALETTE["red_strong"]
+        ax.plot([lx], [y], "o", ms=3, color="black", zorder=3)
+        ax.plot([rx], [y], "o", ms=3, color="black", zorder=3)
+        ax.text(lx - 0.25, y, nm, ha="right", va="center", fontsize=DIAG_FS)
+        _arrow(ax, (lx + 0.12, y), (rx - 0.12, y), color=col)
+        _seq_text(ax, rx + 0.2, y, lab, fontsize=DIAG_FS - 0.3, color=col if i else "black")
+    ax.text(3.5, 3.05, "$\\hat{x}$", ha="center", va="bottom", fontsize=DIAG_FS)
+    ax.text(1.25, 0.32, "$\\mathsf{V}$: $\\mathrm{canon}(v(r))\\equiv(\\mathtt{htm},\\mathtt{htu})$",
+            ha="center", va="center", fontsize=DIAG_FS - 0.3)
+    ax.text(7.0, 0.32, "$\\mathsf{E}$: $\\hat{x}(r)=(op_x,\\theta_x)$", ha="center", va="center",
+            fontsize=DIAG_FS - 0.3)
+    save(fig, "fig_views.pdf")
 
 
 def main():
@@ -634,6 +741,8 @@ def main():
     tot, frr, codes = fig_defence()
     exc = fig_latency()
     fig_defence_perf()
+    fig_arch()
+    fig_views()
     print(json.dumps({"resolution": res, "families": fam, "e7_totals": tot, "frr": frr,
                       "e7_cfg_codes": codes, "latency_excluded_levels": exc}, indent=1))
 
