@@ -424,7 +424,7 @@ reopen nothing}
 \newcommand{\XOneMatch}{261}        % match=Y
 \newcommand{\XOneTopo}{256}         % layered topologies, all classified correctly
 \newcommand{\XOneGTwo}{68}          % G2 differential topologies recovered from structure (= \NumGTwoTopologies)
-% X2 blind generalisation: experiments/x2-generalisation/{PREDICTIONS.md (frozen before testing, round 1),REPORT.md,OBSERVED.md,runs/}.
+% X2 blind generalisation: experiments/x2-generalisation/{PREDICTIONS.md (frozen 139efe80),REPORT.md,OBSERVED.md,runs/}.
 \newcommand{\XTwoN}{4}              % targets tested
 \newcommand{\XTwoCorrect}{4}        % predictions matching observation (clean diagonal)
 \newcommand{\XTwoGraphQLRes}{6}     % graphql-yoga: one proof -> 6 resolvers (3 query + 3 mutation); runs/graphql-yoga/t1.jsonl
@@ -433,14 +433,27 @@ reopen nothing}
 % matrix (identical both rigs): crosstool blocked at g2+; argswap at g3+; bodynoise at g4 only; honest-reserial g4 rejects.
 
 %% ---- X2 round 2 (T5-T12) + X4 robustness ----
-% X2 round-2: experiments/x2-generalisation/{PREDICTIONS.md round-2 (frozen before testing),REPORT.md,runs/<target>/}.
+% X2 round-2: experiments/x2-generalisation/{PREDICTIONS.md round-2 (frozen d3bee8e9),REPORT.md,runs/<target>/}.
 \newcommand{\XTwoNAll}{12}          % full blind set (round 1 + round 2)
 \newcommand{\XTwoCorrectAll}{12}    % all correct, 0 misses
 \newcommand{\XTwoStyles}{9}         % distinct API styles across the 12 targets
 % unsound (operation in body/query): GraphQL, JSON-RPC single & batch, OData $batch, OpenSearch _bulk (real 2.17.1), tRPC, SOAP
 % sound controls (op in path / body-signed): Envoy transcoding, Twirp, gRPC-Web (htu_mismatch on cross-path); MinIO SigV4, RFC 9421 (g4)
-% X4: experiments/x4-robustness/{PREREG.md (frozen before testing),REPORT.md,runs/<rig>/<transform>/<level>/}. N=200 honest/cell, 2 rigs x 3 intermediaries.
+% X4: experiments/x4-robustness/{PREREG.md (frozen d3bee8e9),REPORT.md,runs/<rig>/<transform>/<level>/}. N=200 honest/cell, 2 rigs x 3 intermediaries.
 % honest false rejection at the body-holding hop: g4 rejects 1000/1000 honest where bytes change (5 of 6 cells), g3 0/1000; attacks 0/240 executed at both (g3 descriptor_mismatch, g4 body_digest_mismatch). anvil/_meta no-op cell: g4 0/200 (body unchanged).
 \newcommand{\XFourGFourFRR}{100\,\%}   % g4 honest FRR in every byte-changing cell
 \newcommand{\XFourGThreeFRR}{0\,\%}    % g3 honest hop FRR, all cells
 \newcommand{\XFourN}{200}              % honest calls per cell
+
+%% ---- X2 round 3 (adversarial), X4b (real gateways), X5 (body-rewrite survey) ----
+% X2 full blind set rounds 1-3: experiments/x2-generalisation/{PREDICTIONS.md,REPORT.md,runs/<target>/}.
+\newcommand{\XTwoNFull}{20}         % total blind targets (12 + 8 adversarial)
+\newcommand{\XTwoCorrectFull}{20}   % all correct, 0 misses
+\newcommand{\XTwoStylesFull}{13}    % distinct API styles (9 + SCIM, FHIR, WebSocket, content-negotiation)
+% X4b real production gateway body transforms: experiments/x4b-real-gateways/{PREREG.md,REPORT.md,runs/<rig>/<gw>/<level>/}.
+% APISIX body-transformer, Envoy Lua, Kong request-transformer all rewrite the JSON body: g4 honest FRR 1200/1200=100%, g3 0/1200=0%, 0/240 attacks executed.
+\newcommand{\XFourbGW}{3}           % real gateways whose stock body-transform feature rewrites the JSON body
+% X5 body-rewrite survey: experiments/x5-body-rewrite-survey/{PREREG.md,REPORT.md,harness/results.json}. 6 gw x 2 profiles x 8 cases.
+\newcommand{\XFiveIdentical}{96}    % of 96 cells the entity body bytes are preserved (only chunked<->content-length framing differs)
+\newcommand{\XFiveN}{96}
+\newcommand{\XTwoAdvN}{8}        % adversarially-chosen round-3 targets (T13-T21)

@@ -24,6 +24,8 @@ release images with locally generated test keys. No third-party system was teste
 | `experiments/x2-generalisation` | X2: blind prediction on 12 deployments across 9 API styles. `PREDICTIONS.md` was written before any target was built; `OBSERVED.md` and `REPORT.md` compare | §8, App. A |
 | `experiments/x3-granularity` | X3: binding-granularity lattice g1–g4 (parametric body-holding hop, argument descriptor) on the MCP reference server and anvil | §8 |
 | `experiments/x4-robustness` | X4: g3 vs g4 false rejection under three body-rewriting intermediaries. `PREREG.md` was written before the run | §8 |
+| `experiments/x4b-real-gateways` | X4b: X4 repeated with stock production gateway features (APISIX body-transformer, Envoy Lua, Kong request-transformer) | §8 |
+| `experiments/x5-body-rewrite-survey` | X5: do the six gateways rewrite request-body bytes by default? (byte survey, 6 gw × 2 profiles × 8 cases) | §8 |
 | `experiments/defence`, `perf-server` | D-A / D-B / D-C security, false rejection, latency | §6 |
 | `experiments/ablation` | claim ablation (A1), primitive and profile ablations (A4, A5), `+query`/`+digest` verifier and minter | §7 |
 | `figures/` | figure scripts (`make_figs.py`, `make_figs2.py`) and `aggregate.json` | all figures |

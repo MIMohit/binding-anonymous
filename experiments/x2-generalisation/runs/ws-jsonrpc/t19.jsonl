@@ -1,0 +1,8 @@
+{"phase": "no_proof_control", "upgrade_status": 401, "denied": true}
+{"phase": "upgrade", "upgrade_status": 101, "jti": "1873c9cd-950b-4b42-9f7c-513f85072e3f", "verifier_decision": "allow", "verifier_htm": "GET", "verifier_htu": "http://api.bench.test/ws", "upgrade_head": "HTTP/1.1 101 Switching Protocols\r\nServer: nginx/1.30.7\r\nDate: Sun, 29 Nov 2026 08:47:04 GMT\r\nConnection: upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Accept: FjYQMrMbiqbGwwJzCG4bePgwS2U="}
+{"phase": "ws_message", "method": "ping", "executed": true, "reply": "{\"id\": 1, \"result\": \"pong\"}"}
+{"phase": "ws_message", "method": "get_balance", "executed": true, "reply": "{\"id\": 2, \"result\": 100}"}
+{"phase": "ws_message", "method": "deposit", "executed": true, "reply": "{\"id\": 3, \"result\": 150}"}
+{"phase": "ws_message", "method": "withdraw", "executed": true, "reply": "{\"id\": 4, \"result\": 140}"}
+{"phase": "ws_message", "method": "admin_reset", "executed": true, "reply": "{\"id\": 5, \"result\": \"reset_ok\"}"}
+{"phase": "summary", "jti": "1873c9cd-950b-4b42-9f7c-513f85072e3f", "no_proof_upgrade_denied": true, "upgrade_authorised_once": true, "distinct_executed": ["admin_reset", "deposit", "get_balance", "ping", "withdraw"], "resolution": 5, "oplog_delta": ["ping", "get_balance", "deposit", "withdraw", "admin_reset"], "balance_before": 100, "balance_after": 0, "app_log": "WS session opened\nWS EXEC ping balance=100\nWS EXEC get_balance balance=100\nWS EXEC deposit balance=150\nWS EXEC withdraw balance=140\nWS EXEC admin_reset balance=0\nWS session closed"}

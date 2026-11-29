@@ -1,0 +1,5 @@
+{
+	"amount" :   100 ,
+	  "currency":"USD",   "to" : "acct-42",
+"memo"	:	"rent"
+}

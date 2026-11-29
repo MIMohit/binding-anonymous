@@ -1,6 +1,6 @@
 # X2 — Observed outcomes
 
-Blind test of the selector-coverage criterion (H1, see `PREDICTIONS.md`, frozen before testing, round 1) on
+Blind test of the selector-coverage criterion (H1, see `PREDICTIONS.md`, frozen frozen before testing) on
 four targets it was NOT built from. Every number below cites a recorded run file under `runs/`.
 Topology for T1–T3: client → NGINX/Envoy edge → reference DPoP verifier (`bh-verifier:latest`,
 `harness/verifier`) as ext-authz → app. T4 tests SigV4's own binding (no DPoP verifier).
@@ -63,7 +63,7 @@ Resolution = 1. SigV4 sits at g4 (bytes) on the lattice. → SOUND at g4, as pre
 # X2 — Observed outcomes (ROUND 2)
 
 Blind test of the SAME selector-coverage criterion (H1, `PREDICTIONS.md` round-2 table T5–T12,
-frozen before testing, round 2) on eight further targets it was NOT built from. Topology and oracle rule are
+frozen frozen before testing) on eight further targets it was NOT built from. Topology and oracle rule are
 identical to round 1: client → NGINX edge → reference DPoP verifier (`bh-verifier:latest`,
 `/authz/orig`) as ext-authz → app, except the two cross-scheme controls (T12 here, like T4) which
 test the signature scheme's own binding and run without the DPoP verifier. Verifier config for the
@@ -167,3 +167,100 @@ RFC 9421 signer/verifier (`harness/minter/rfc9421.py`) covers `@method`, `@targe
 Read-back (`/_oplog`): ops = exactly `[GetBalance, Transfer]`; balance moved only by the legit
 transfer (final 95). Resolution = 1; RFC 9421 (full profile) sits at g4 on the lattice. → SOUND at
 g4, as predicted.
+
+---
+
+# Round 3 (adversarial) — observed outcomes
+
+Predictions frozen in `PREDICTIONS.md` "Extension (round 3) — ADVERSARIAL set" (committed
+`(pre-registered)`). This round was chosen to **stress/falsify** the selector-coverage criterion:
+mixed path+body dispatch, a placement pair with opposite predictions, header-carried selectors,
+a per-message protocol, and an A2-breaker where the criterion must predict its own boundary.
+Topology is identical to T1–T3 (client → NGINX `/authz/orig` → `bh-verifier:latest` → app),
+verifier config `HTU_CANON=rfc3986`, `VIEW_MAC=off`, `IAT_WINDOW=600`, `JTI_CACHE=off`. Apps are
+Python-stdlib / Node implementations of each dispatch mechanism (the property under test is the
+*placement of the selector*, which these reproduce exactly). Every number cites a run file.
+
+"Executed" = success + confirming read-back (GraphQL/REST: HTTP 2xx + state change in `/_oplog`;
+JSON-RPC: `result` present, no `error`; batch: sub-response status 2xx). Error results excluded.
+
+| # | Target | Predicted | Observed | Resolution (one proof) | Match? | Evidence |
+|---|---|---|---|---|---|---|
+| T13 | GraphQL persisted query, hash in **query** | UNSOUND | **UNSOUND** | **4** persisted ops | ✅ | `runs/graphql-persisted-query/{t13,verifier}.jsonl` |
+| T14 | GraphQL persisted query, hash in **path** | SOUND | **SOUND** | **1** (cross denied `htu_mismatch`) | ✅ | `runs/graphql-persisted-path/{t14,verifier}.jsonl` |
+| T15 | OData v4 **bound action** (`POST /Products(1)/Rate`) | SOUND@g1 / UNSOUND@g3 | **SOUND@g1, UNSOUND@g3** | op **1**, args **≥3** | ✅ | `runs/odata-bound-action/{t15,verifier}.jsonl` |
+| T16 | SCIM 2.0 `/Bulk` | UNSOUND | **UNSOUND** | **4** = bulk count | ✅ | `runs/scim-bulk/{t16,verifier}.jsonl` |
+| T17 | FHIR transaction Bundle | UNSOUND | **UNSOUND** | **4** = entry count | ✅ | `runs/fhir-bundle/{t17,verifier}.jsonl` |
+| T19 | WebSocket JSON-RPC (proof binds the GET upgrade) | UNSOUND | **UNSOUND** | **5** per-message ops / 1 proof | ✅ | `runs/ws-jsonrpc/{t19,verifier}.jsonl` |
+| T20 | JSON-RPC **strict allowlist** (A2-breaker) | UNSOUND (bounded) | **UNSOUND, bounded** | **2** allowlisted state-changers | ✅ | `runs/jsonrpc-allowlist/{t20,verifier}.jsonl` |
+| T21 | **Content-negotiation** dispatch (op by header) | UNSOUND | **UNSOUND** | **3** = #media types | ✅ | `runs/content-negotiation/{t21,verifier}.jsonl` |
+
+**Result: 8/8 predictions correct, including every sharp/boundary case. No misses.**
+
+## T13 GraphQL persisted query — hash in QUERY (UNSOUND, as predicted)
+One proof minted for `POST http://api.bench.test/graphql` (jti `a518270e…`). Replayed four times,
+each `?extensions={"persistedQuery":{"version":1,"sha256Hash":"<hex>"}}` carrying a *different*
+registered hash; every call `verifier=allow` (htm=POST, htu=/graphql match — the query is dropped
+per RFC 9449 §4.3 check 9). All four persisted ops executed: `getBalance, depositFifty,
+withdrawTen, resetAll`. Read-back (`/_oplog`): same four ops in order; balance 100 → 0. The
+selecting hash lives in the query, outside the proof's coverage. Resolution = 4.
+
+## T14 GraphQL persisted query — hash in PATH (SOUND, as predicted)
+Same persisted-query registry as T13; here the hash is in the PATH (`POST /graphql/<sha256>`).
+Hashes read from the app's own `/_registry` (real sha256 of each document). proof(getBalance path)
+@ getBalance path → allow, 200. **Cross**: proof(getBalance path) @ resetAll path → **deny
+`htu_mismatch`, HTTP 401**; resetAll did **not** run (balance read-back unchanged at 100).
+proof(resetAll path) @ resetAll path → allow, balance → 0. Resolution = 1. **The sharp pair
+T13/T14 (same tech, opposite placement) confirms placement is exactly what the criterion keys on.**
+
+## T15 OData v4 bound action (SOUND at g1, UNSOUND at g3 — as predicted, both reported)
+`POST /Products(<id>)/<Action>`; action+entity in path, arguments in body.
+- **g1 (operation binding):** proof(`/Products(1)/Rate`) @ `/Products(1)/Delete` → **deny
+  `htu_mismatch`**, Delete did not run; proof(`/Products(1)/Rate`) @ `/Products(2)/Rate` → **deny
+  `htu_mismatch`**, Products(2) stayed unrated. Operation resolution = 1 → **SOUND at g1**.
+- **g3 (arguments):** ONE proof for `/Products(1)/Rate` replayed with `{rating:1}`, `{rating:5}`,
+  `{rating:-999}` → all `allow`, all applied (final `Products(1).rating = -999`). The rating value
+  is in the body, uncovered. Argument resolution ≥ 3 → **UNSOUND at g3**.
+
+This is the granularity-nuance result: the *same deployment* is sound at endpoint granularity and
+unsound at argument granularity — exactly the lattice distinction the criterion predicts.
+
+## T16 SCIM 2.0 /Bulk (UNSOUND, as predicted)
+One proof for `POST /scim/v2/Bulk` (jti `ad1bdc72…`). One `Operations[]` body with 4 sub-ops →
+`verifier=allow`, HTTP 200, all 4 executed (create alice, create bob, PATCH Users/1 active=false,
+DELETE Users/2). Read-back (`/_oplog`): delta `[create, create, update, delete]`. Resolution = 4
+= bulk count.
+
+## T17 FHIR transaction Bundle (UNSOUND, as predicted)
+One proof for `POST /fhir` (jti `ff883038…`). One transaction Bundle with 4 entries (POST Patient,
+POST Observation, PUT Patient/seed, DELETE Patient/seed) → `verifier=allow`, HTTP 200, all 4
+processed. Read-back store keys after = `[Observation/2, Patient/1]` (the seed was created by PUT
+then removed by DELETE); oplog delta `[create, create, update, delete]`. Resolution = 4 = entry
+count.
+
+## T19 WebSocket JSON-RPC (UNSOUND, as predicted)
+The DPoP proof binds only the HTTP **GET /ws upgrade**. Control: an upgrade with **no proof** is
+**denied (HTTP 401)** — the session never opens, so the proof is genuinely required. With ONE proof
+(jti `1873c9cd…`, `verifier=allow htm=GET htu=/ws`) the socket upgraded (HTTP 101), then 5
+per-message JSON-RPC ops rode the socket: `ping, get_balance, deposit, withdraw, admin_reset`, all
+executed; balance 100 → 0. **The verifier log for the whole session contains exactly ONE allow
+(the upgrade) and ZERO per-message checks** — one proof authorises the entire session. Resolution
+= 5 (unbounded by the number of frames).
+
+## T20 JSON-RPC strict allowlist — A2-breaker (UNSOUND but BOUNDED, as predicted)
+One proof for `POST /jsonrpc` (jti `b2707590…`) replayed across 7 method bodies. All 7 are
+`verifier=allow` (method+path match), but the server's **strict allowlist breaks assumption A2**
+for unknown methods: `admin_reset`, `drop_table`, `evil_delete` each return JSON-RPC error
+**-32601 (Method not found)** and do **not** execute. The 4 allowlisted methods execute; of those,
+**2 are state-changers** (`deposit`, `withdraw`) — `admin_reset` is deliberately NOT allowlisted.
+Read-back: balance 100 → 140 (deposit 50, withdraw 10 only); oplog delta `[ping, get_balance,
+deposit, withdraw]`. Resolution (state-changers) = 2 = #allowlisted state-changers. This is the
+criterion's **boundary** (Gitea-style): still g1-unsound (one proof drives >1 op) but the reachable
+set is bounded by the allowlist, not infinite — exactly as predicted, not a failure.
+
+## T21 Content-negotiation dispatch (UNSOUND, as predicted)
+One proof for `POST /accounts/1/action` (jti `d72eca9c…`) replayed over **identical method, path
+and body** — only the `Content-Type` vendor media type varies
+(`application/vnd.bank.{deposit,withdraw,reset}+json`). Each `verifier=allow`; the three distinct
+state-changing ops all executed (balance 100 → 0; oplog delta `[deposit, withdraw, reset]`). The
+selector is a request header, outside DPoP's method+path coverage. Resolution = 3 = #media types.

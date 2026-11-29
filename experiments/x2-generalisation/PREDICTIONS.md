@@ -65,3 +65,29 @@ Priority order for the worker: T5, T6, T9 (cheap, predicted-unsound), T10/T11
 as many as feasible in Docker; report honestly which could not be built rather
 than guessing. A predicted-sound target that tests unsound is a real miss and
 must be reported.
+
+---
+
+## Extension (round 3) — ADVERSARIAL set, frozen before building/testing
+
+Round 2 was clean (12/12). Round 3 is chosen to **stress or falsify** the criterion:
+mixed path+body dispatch, placement pairs with opposite predictions, header-carried
+selectors, per-message protocols, and an A2-breaker where the criterion must predict its
+own boundary. Predictions committed before any target is built. A predicted-sound target
+that tests unsound, or vice-versa, is a genuine miss and MUST be reported, not hidden.
+
+| # | Target | Where σ reads the operation | Predicted g1 sound? | Predicted resolution | Adversarial intent |
+|---|---|---|---|---|---|
+| T13 | GraphQL persisted query, hash in **query** (`?extensions=...sha256`) | query param | **UNSOUND** | ≥ #persisted ops | same tech as T14, opposite placement |
+| T14 | GraphQL persisted query, hash in **path** (`/graphql/<sha256>`) | URL path | **SOUND** | 1 | hash in path is covered by htu → sound |
+| T15 | OData v4 **bound action** (`POST /Products(1)/Rate`, body `{rating}`) | path selects the action; args in body | **SOUND at g1**, UNSOUND at g3 | op 1, args ∞ | operation fixed by path, arguments unbound — granularity nuance |
+| T16 | SCIM 2.0 `/Bulk` (`POST /scim/v2/Bulk`) | body: `Operations[]` | **UNSOUND** | = bulk op count | body-selected batch |
+| T17 | FHIR transaction Bundle (`POST /fhir`, `Bundle.entry[]`) | body: bundle entries | **UNSOUND** | = entry count | body-selected batch, healthcare stack |
+| T19 | WebSocket/SSE JSON-RPC (proof binds the HTTP upgrade/GET) | per-message frames after upgrade | **UNSOUND** | ≥ #message ops | one proof authorises the whole session |
+| T20 | JSON-RPC with a **strict method allowlist** (A2-breaker) | body `method`, unknown → error | **UNSOUND** (bounded) | = #allowlisted state-changers | A2 fails for unknown methods; criterion must predict the bound, like Gitea |
+| T21 | **Content-negotiation** dispatch (op by `Accept`/`Content-Type`) | request header | **UNSOUND** | ≥ #negotiated ops | header-carried selector, not body/path |
+
+Falsification: H1 is falsified by any mismatch unless explained by an unmodelled transformation
+(then reported). T14 (predicted sound) and T15/T20 (boundary cases) are the sharp tests — if T14
+tests unsound, or T20 is fully unbounded despite the allowlist, that is a real result to report.
+"Executed" = success + confirming read-back; `isError`/JSON-RPC errors excluded. Every number cites a run file.

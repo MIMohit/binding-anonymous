@@ -1,6 +1,6 @@
 # X2 — Report: predicted vs observed (selector-coverage criterion generalisation)
 
-Does the selector-coverage criterion H1 (`PREDICTIONS.md`, frozen before testing, round 1) predict binding
+Does the selector-coverage criterion H1 (`PREDICTIONS.md`, frozen frozen before testing) predict binding
 soundness on targets it was NOT built from? Four targets tested behind the reference DPoP verifier
 (`harness/verifier`, image `bh-verifier:latest`); SigV4 (T4) tests its own scheme. Every cell cites
 a run file under `runs/`. No number is hand-written.
@@ -106,8 +106,8 @@ for d in graphql-yoga jsonrpc-batch envoy-grpc minio-sigv4; do \
 
 # X2 — Report: predicted vs observed (ROUND 2)
 
-Does the SAME selector-coverage criterion H1 (`PREDICTIONS.md` round-2 table T5–T12, frozen
-before any of these targets was built or run) predict binding soundness on eight more
+Does the SAME selector-coverage criterion H1 (`PREDICTIONS.md` round-2 table T5–T12, frozen at
+(pre-registered) BEFORE any of these targets was built or run) predict binding soundness on eight more
 targets it was NOT built from? Six are DPoP-gated behind the reference verifier
 (`bh-verifier:latest`, `/authz/orig`); two are controls — Twirp/gRPC-Web put the method in the URL
 path, and RFC 9421 is a cross-scheme control that binds the body (like SigV4/T4). Every cell cites a
@@ -256,3 +256,98 @@ kill %1   # stop the app
 for d in odata-batch opensearch-bulk trpc-batch soap jsonrpc-single twirp grpc-web; do \
   (cd $X2/apps/$d && docker compose down -v); done
 ```
+
+---
+
+# Round 3 (adversarial) — predicted vs. observed
+
+Predictions frozen in `PREDICTIONS.md` "Extension (round 3) — ADVERSARIAL set" (committed
+`(pre-registered)`), designed to **stress or falsify** the selector-coverage criterion. Eight targets
+built and run behind the reference verifier; full per-target evidence in `OBSERVED.md`.
+
+| # | Target | σ reads the op in | Predicted | Observed | Resolution | Match |
+|---|---|---|---|---|---|---|
+| T13 | GraphQL persisted query, hash in query | query param | UNSOUND | **UNSOUND** | 4 persisted ops | ✅ |
+| T14 | GraphQL persisted query, hash in path | URL path | SOUND | **SOUND** | 1 (cross `htu_mismatch`) | ✅ |
+| T15 | OData v4 bound action `/Products(1)/Rate` | path (op) + body (args) | SOUND@g1 / UNSOUND@g3 | **SOUND@g1, UNSOUND@g3** | op 1 / args ≥3 | ✅ |
+| T16 | SCIM 2.0 `/Bulk` | body `Operations[]` | UNSOUND | **UNSOUND** | 4 = bulk count | ✅ |
+| T17 | FHIR transaction Bundle | body `entry[]` | UNSOUND | **UNSOUND** | 4 = entry count | ✅ |
+| T19 | WebSocket JSON-RPC | per-message frames | UNSOUND | **UNSOUND** | 5 ops / 1 upgrade proof | ✅ |
+| T20 | JSON-RPC strict allowlist (A2-breaker) | body `method` (allowlisted) | UNSOUND (bounded) | **UNSOUND, bounded** | 2 allowlisted state-changers | ✅ |
+| T21 | Content-negotiation dispatch | request header | UNSOUND | **UNSOUND** | 3 = #media types | ✅ |
+
+**8/8 correct. No misses.** The adversarial set did not falsify H1. The three sharp/boundary
+tests behaved exactly as the criterion requires:
+
+- **T13/T14 (the sharp pair):** same persisted-query technology, opposite selector *placement*.
+  Hash in the query → one proof drives 4 ops (query dropped by htu); hash in the path → cross-op
+  replay is denied `htu_mismatch`, resolution 1. Placement is precisely what the criterion keys on.
+- **T15 (granularity nuance):** the *same deployment* is sound at endpoint granularity (operation
+  fixed by path; cross-action and cross-entity replays denied) and unsound at argument granularity
+  (rating value in the uncovered body; 1/5/-999 all applied under one proof). Both reported.
+- **T20 (A2-breaker):** the criterion must predict its own *boundary*. Unknown methods (`admin_reset`,
+  `drop_table`, `evil_delete`) break assumption A2 and are rejected with JSON-RPC -32601; only the
+  allowlisted state-changers execute, so resolution = 2 (bounded), not infinite — the Gitea-style
+  boundary, confirmed rather than a failure.
+- **T19:** verifier log for the whole socket session = exactly one `allow` (the GET upgrade) and
+  zero per-message checks; a no-proof upgrade is denied 401. One proof authorises the session.
+
+## Reproduce (round 3)
+
+Prereqs as rounds 1–2: Docker images `bh-verifier:latest`, `nginx:1.30.7-alpine`, `python:3.12-slim`;
+keypair in `harness/keys`; Python venv `/tmp/harnessvenv/bin/python`. Run all from `binding/`.
+
+```
+export HARNESS=$PWD/harness
+export SCRIPTS=$PWD/experiments/realapps/scripts
+PY=/tmp/harnessvenv/bin/python
+X2=experiments/x2-generalisation
+
+# T14 GraphQL persisted query, hash in PATH (gw 19200 / app 19201)  -> SOUND
+(cd $X2/apps/graphql-persisted-path && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/graphql-persisted-path/logs/verifier.jsonl OUT=$PWD/$X2/runs/graphql-persisted-path/t14.jsonl \
+  $PY $X2/apps/graphql-persisted-path/driver.py
+
+# T13 GraphQL persisted query, hash in QUERY (gw 19210 / app 19211)  -> UNSOUND
+(cd $X2/apps/graphql-persisted-query && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/graphql-persisted-query/logs/verifier.jsonl OUT=$PWD/$X2/runs/graphql-persisted-query/t13.jsonl \
+  $PY $X2/apps/graphql-persisted-query/driver.py
+
+# T20 JSON-RPC strict allowlist (gw 19220 / app 19221)  -> UNSOUND, bounded=2
+(cd $X2/apps/jsonrpc-allowlist && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/jsonrpc-allowlist/logs/verifier.jsonl OUT=$PWD/$X2/runs/jsonrpc-allowlist/t20.jsonl \
+  $PY $X2/apps/jsonrpc-allowlist/driver.py
+
+# T15 OData bound action (gw 19230 / app 19231)  -> SOUND@g1, UNSOUND@g3
+(cd $X2/apps/odata-bound-action && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/odata-bound-action/logs/verifier.jsonl OUT=$PWD/$X2/runs/odata-bound-action/t15.jsonl \
+  $PY $X2/apps/odata-bound-action/driver.py
+
+# T16 SCIM /Bulk (gw 19240 / app 19241)  -> UNSOUND=4
+(cd $X2/apps/scim-bulk && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/scim-bulk/logs/verifier.jsonl OUT=$PWD/$X2/runs/scim-bulk/t16.jsonl \
+  $PY $X2/apps/scim-bulk/driver.py
+
+# T17 FHIR Bundle (gw 19250 / app 19251)  -> UNSOUND=4
+(cd $X2/apps/fhir-bundle && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/fhir-bundle/logs/verifier.jsonl OUT=$PWD/$X2/runs/fhir-bundle/t17.jsonl \
+  $PY $X2/apps/fhir-bundle/driver.py
+
+# T21 Content-negotiation (gw 19260 / app 19261)  -> UNSOUND=3
+(cd $X2/apps/content-negotiation && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/content-negotiation/logs/verifier.jsonl OUT=$PWD/$X2/runs/content-negotiation/t21.jsonl \
+  $PY $X2/apps/content-negotiation/driver.py
+
+# T19 WebSocket JSON-RPC (gw 19270 / app 19271)  -> UNSOUND=5
+(cd $X2/apps/ws-jsonrpc && mkdir -p logs && docker compose up -d)
+VLOG=$PWD/$X2/apps/ws-jsonrpc/logs/verifier.jsonl OUT=$PWD/$X2/runs/ws-jsonrpc/t19.jsonl \
+  $PY $X2/apps/ws-jsonrpc/driver.py
+
+# Teardown (round 3)
+for d in graphql-persisted-path graphql-persisted-query jsonrpc-allowlist odata-bound-action \
+         scim-bulk fhir-bundle content-negotiation ws-jsonrpc; do \
+  (cd $X2/apps/$d && docker compose down -v); done
+```
+
+All eight targets in TARGETS (T13–T17, T19–T21) were built and run; none could not be built.
+(T18 is not in the pre-registered round-3 set.)
