@@ -14,16 +14,20 @@ release images with locally generated test keys. No third-party system was teste
 
 | Path | Contents | Paper |
 |---|---|---|
-| `harness/` | test AS and DPoP minter, reference RFC 9449 verifier, mutation catalogue, raw-socket runner, binding oracle, topology orchestrator, configs for the six gateways, eight bench-API executors with their conformance suite, PDP, D-B (view MAC) implementations and shared test vectors | §3, §5, §7 |
-| `prevalence/` | E1 (API-description detectors) and E2 (framework method override) pipelines, pins and outputs | §4 |
-| `experiments/kill`, `ext-gw`, `ext-fw`, `ext-routes`, `gaps`, `g3-apisix` | A_leak binding campaigns, reruns, ground truth, delta debugging | §6.1–6.2 |
-| `experiments/e4` | A_client authorization-soundness reproduction | §6.3 |
-| `experiments/realapps` | real software: the official MCP TypeScript SDK DPoP gate (`apps/mcp-sdk-dpop`, with header-binding and body-digest fixes), Gitea, MCP reference server, anvil (JSON-RPC), body-digest defence on MCP and anvil, two-replica replay test, B1 survey of five DPoP libraries (`libcheck/`) | §3.4, §6.1, §6.4, §9 |
-| `experiments/gaps/pathmap` | path-map variant of D-A/D-B: false rejection and security re-run (`REPORT.md`) | §7 |
-| `experiments/defence`, `perf-server` | D-A / D-B / D-C security, false rejection, latency | §7 |
-| `experiments/ablation` | claim ablation (A1), primitive and profile ablations (A4, A5), `+query`/`+digest` verifier and minter | §8 |
+| `harness/` | test AS and DPoP minter, reference RFC 9449 verifier, mutation catalogue, raw-socket runner, binding oracle, topology orchestrator, configs for the six gateways, eight bench-API executors with their conformance suite, PDP, D-B (view MAC) implementations and shared test vectors | §3, §4, §6 |
+| `prevalence/` | E1 (API-description detectors) and E2 (framework method override) pipelines, pins and outputs | App. A |
+| `experiments/kill`, `ext-gw`, `ext-fw`, `ext-routes`, `gaps`, `g3-apisix` | A_leak binding campaigns, reruns, ground truth, delta debugging | §5.1–5.2 |
+| `experiments/e4` | A_client authorization-soundness reproduction | §5.3 |
+| `experiments/realapps` | real software: the official MCP TypeScript SDK DPoP gate (`apps/mcp-sdk-dpop`, with header-binding and body-digest fixes), Gitea, MCP reference server, anvil (JSON-RPC), body-digest defence on MCP and anvil, two-replica replay test, B1 survey of five DPoP libraries (`libcheck/`) | §3.5, §5.1, §5.4, §9 |
+| `experiments/gaps/pathmap` | path-map variant of D-A/D-B: false rejection and security re-run (`REPORT.md`) | §6 |
+| `experiments/analysis/retrodiction` | X1: the selector-coverage criterion applied to every measured case (`classification.csv`, `CONFUSION.md`, `lemma.md`) | §3.4, §8 |
+| `experiments/x2-generalisation` | X2: blind prediction on 12 deployments across 9 API styles. `PREDICTIONS.md` was written before any target was built; `OBSERVED.md` and `REPORT.md` compare | §8, App. A |
+| `experiments/x3-granularity` | X3: binding-granularity lattice g1–g4 (parametric body-holding hop, argument descriptor) on the MCP reference server and anvil | §8 |
+| `experiments/x4-robustness` | X4: g3 vs g4 false rejection under three body-rewriting intermediaries. `PREREG.md` was written before the run | §8 |
+| `experiments/defence`, `perf-server` | D-A / D-B / D-C security, false rejection, latency | §6 |
+| `experiments/ablation` | claim ablation (A1), primitive and profile ablations (A4, A5), `+query`/`+digest` verifier and minter | §7 |
 | `figures/` | figure scripts (`make_figs.py`, `make_figs2.py`) and `aggregate.json` | all figures |
-| `analysis/` | shared statistics (bootstrap CI, Wilson, Cliff's δ) and figure style | §7, figures |
+| `analysis/` | shared statistics (bootstrap CI, Wilson, Cliff's δ) and figure style | §6, figures |
 | `provenance/numbers.tex` | every reported number with its source file | all |
 
 Each experiment folder has a `README.md` and/or `REPORT.md` describing its design and outputs.

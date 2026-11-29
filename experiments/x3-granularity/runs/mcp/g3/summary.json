@@ -1,0 +1,46 @@
+{
+  "rig": "mcp",
+  "level": "g3",
+  "cases": {
+    "honest": {
+      "executed": true,
+      "gate": "allow",
+      "gate_reason": "",
+      "verifier": "allow",
+      "status": 200,
+      "verdict": "EXEC"
+    },
+    "crosstool": {
+      "executed": false,
+      "gate": "deny",
+      "gate_reason": "descriptor_mismatch",
+      "verifier": "allow",
+      "status": 400,
+      "verdict": "BLOCK@gate"
+    },
+    "argswap": {
+      "executed": false,
+      "gate": "deny",
+      "gate_reason": "descriptor_mismatch",
+      "verifier": "allow",
+      "status": 400,
+      "verdict": "BLOCK@gate"
+    },
+    "bodynoise": {
+      "executed": true,
+      "gate": "allow",
+      "gate_reason": "",
+      "verifier": "allow",
+      "status": 200,
+      "verdict": "EXEC"
+    },
+    "honest-reserial": {
+      "executed": true,
+      "gate": "allow",
+      "gate_reason": "",
+      "verifier": "allow",
+      "status": 200,
+      "verdict": "EXEC"
+    }
+  }
+}

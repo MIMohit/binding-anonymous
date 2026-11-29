@@ -1,0 +1,42 @@
+name: x2-jsonrpc
+services:
+  app:
+    image: node:22-alpine
+    pull_policy: never
+    container_name: x2-jsonrpc-app
+    mem_limit: 256m
+    working_dir: /app
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3002"
+    volumes:
+      - ./server.js:/app/server.js:ro
+    command: ["node", "/app/server.js"]
+    ports:
+      - "127.0.0.1:19011:3002"   # direct app access for ground-truth /_oplog read-back
+  verifier:
+    image: bh-verifier:latest
+    pull_policy: never
+    container_name: x2-jsonrpc-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "off"
+      IAT_WINDOW: "600"
+      VIEW_MAC: "off"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${BH_ROOT}/harness/keys:/keys:ro
+      - ./logs:/logs
+  gateway:
+    image: nginx:1.30.7-alpine
+    pull_policy: never
+    container_name: x2-jsonrpc-gw
+    mem_limit: 256m
+    depends_on: [app, verifier]
+    ports:
+      - "127.0.0.1:19010:8000"
+    volumes:
+      - ./gw/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: ["nginx", "-g", "daemon off;"]

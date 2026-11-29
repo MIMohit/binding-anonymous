@@ -1,0 +1,6 @@
+{"case": "legit_GET_balance", "status": 200, "body": "{\"balance\": 100}", "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1795934875;keyid=\"lxZXvDIoYZzbolMbWIWBOOEdz9dZQozbmTa1zdXUgTc\";alg=\"ecdsa-p256-sha256\""}
+{"case": "replay_GETsig_as_POST_transfer", "status": 401, "body": "{\"error\": \"signature_rejected\", \"reason\": \"content_digest_mismatch\"}", "reused_signature": "sig1=:jqrq39ZSBVCgcI5SDYI9RbOhvv14lsyXhuhwVHd8CAZMa09YcZyW787V1TJzsp139HvZNRWVyV6CskTZxDdIPw==:"}
+{"case": "replay_GETsig_changed_body", "status": 401, "body": "{\"error\": \"signature_rejected\", \"reason\": \"content_digest_mismatch\"}"}
+{"case": "legit_POST_transfer", "status": 200, "body": "{\"balance\": 95, \"transferred\": 5}"}
+{"case": "replay_POSTsig_as_GET_balance", "status": 401, "body": "{\"error\": \"signature_rejected\", \"reason\": \"content_digest_mismatch\"}"}
+{"case": "summary", "legit_get_ok": true, "get_as_transfer_rejected": true, "get_changed_body_rejected": true, "legit_transfer_ok": true, "transfer_as_get_rejected": true, "oplog_ops": ["GetBalance", "Transfer"], "balance_final": 95, "resolution": 1, "scheme_binds": "method+target-uri+content-digest (RFC 9421 full profile)", "observed_sound_g4": true}

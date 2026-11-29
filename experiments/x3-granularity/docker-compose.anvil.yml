@@ -1,0 +1,47 @@
+# X3 granularity, anvil JSON-RPC rig: real foundry anvil behind one edge (bh-verifier:latest
+# forward-auth) + the parametric bind_gate (BIND_LEVEL=g1|g2|g3|g4). Port 18420.
+name: x3-anvil
+services:
+  app:
+    image: ghcr.io/foundry-rs/foundry:stable
+    container_name: x3-anvil-app
+    mem_limit: 512m
+    command: ["anvil --host 0.0.0.0 --accounts 3"]
+  verifier:
+    image: bh-verifier:latest
+    container_name: x3-anvil-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "off"
+      IAT_WINDOW: "600"
+      VIEW_MAC: "off"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${BH_ROOT}/harness/keys:/keys:ro
+      - ./logs-anvil:/logs
+  bindgate:
+    image: bh-verifier:ablate
+    container_name: x3-anvil-gate
+    mem_limit: 256m
+    depends_on: [app]
+    environment:
+      BIND_LEVEL: "${BIND_LEVEL:-g1}"
+      GATE_PORT: "8081"
+      UPSTREAM: "app:8545"
+      LOG_PATH: "/logs/bind_gate.jsonl"
+    volumes:
+      - ./logs-anvil:/logs
+      - ./bind_gate.py:/app/verifier/bind_gate.py:ro
+    command: ["python", "-m", "verifier.bind_gate"]
+  gateway:
+    image: nginx:1.30.7-alpine
+    container_name: x3-anvil-gw
+    mem_limit: 256m
+    depends_on: [app, verifier, bindgate]
+    ports:
+      - "127.0.0.1:18420:8000"
+    volumes:
+      - ./gw/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: ["nginx", "-g", "daemon off;"]

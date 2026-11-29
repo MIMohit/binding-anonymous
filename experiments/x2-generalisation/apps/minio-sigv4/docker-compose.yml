@@ -1,0 +1,13 @@
+name: x2-minio
+services:
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    pull_policy: never
+    container_name: x2-minio
+    mem_limit: 512m
+    environment:
+      MINIO_ROOT_USER: "x2admin"
+      MINIO_ROOT_PASSWORD: "x2secret12345"
+    command: ["server", "/data", "--address", ":9000"]
+    ports:
+      - "127.0.0.1:19040:9000"

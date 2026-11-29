@@ -1,0 +1,39 @@
+name: x2-trpc
+services:
+  app:
+    build: .
+    image: x2-trpc-app:latest
+    pull_policy: never
+    container_name: x2-trpc-app
+    mem_limit: 256m
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3007"
+    ports:
+      - "127.0.0.1:19171:3007"
+  verifier:
+    image: bh-verifier:latest
+    pull_policy: never
+    container_name: x2-trpc-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "off"
+      IAT_WINDOW: "600"
+      VIEW_MAC: "off"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${BH_ROOT}/harness/keys:/keys:ro
+      - ./logs:/logs
+  gateway:
+    image: nginx:1.30.7-alpine
+    pull_policy: never
+    container_name: x2-trpc-gw
+    mem_limit: 256m
+    depends_on: [app, verifier]
+    ports:
+      - "127.0.0.1:19170:8000"
+    volumes:
+      - ./gw/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: ["nginx", "-g", "daemon off;"]

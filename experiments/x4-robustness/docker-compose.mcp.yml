@@ -1,0 +1,67 @@
+# X4 robustness, MCP SDK rig: real @modelcontextprotocol/server-everything behind one edge
+# (bh-verifier:latest forward-auth) + the parametric bind_gate (BIND_LEVEL=g3|g4), with a body-rewriting
+# intermediary (TRANSFORM=meta|reserialize|trace) in front. Gateway on 18510; intermediary on 18511.
+name: x4-mcp
+services:
+  app:
+    image: w22-mcp-everything:latest
+    container_name: x4-mcp-app
+    mem_limit: 512m
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3001"
+  verifier:
+    image: bh-verifier:latest
+    container_name: x4-mcp-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "off"
+      IAT_WINDOW: "600"
+      VIEW_MAC: "off"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${KEYS_DIR}:/keys:ro
+      - ./logs-mcp:/logs
+  bindgate:
+    image: bh-verifier:ablate
+    container_name: x4-mcp-gate
+    mem_limit: 256m
+    depends_on: [app]
+    environment:
+      BIND_LEVEL: "${BIND_LEVEL:-g3}"
+      GATE_PORT: "8081"
+      UPSTREAM: "app:3001"
+      LOG_PATH: "/logs/bind_gate.jsonl"
+    volumes:
+      - ./logs-mcp:/logs
+      - ./bind_gate.py:/app/verifier/bind_gate.py:ro
+    command: ["python", "-m", "verifier.bind_gate"]
+  gateway:
+    image: nginx:1.30.7-alpine
+    container_name: x4-mcp-gw
+    mem_limit: 256m
+    depends_on: [app, verifier, bindgate]
+    ports:
+      - "127.0.0.1:18510:8000"
+    volumes:
+      - ./gw/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: ["nginx", "-g", "daemon off;"]
+  intermediary:
+    image: bh-verifier:ablate
+    container_name: x4-mcp-proxy
+    mem_limit: 256m
+    depends_on: [gateway]
+    environment:
+      TRANSFORM: "${TRANSFORM:-reserialize}"
+      PROXY_PORT: "8000"
+      UPSTREAM: "gateway:8000"
+      LOG_PATH: "/logs/proxy.jsonl"
+    ports:
+      - "127.0.0.1:18511:8000"
+    volumes:
+      - ./logs-mcp:/logs
+      - ./proxies/rewrite_proxy.py:/app/rewrite_proxy.py:ro
+    working_dir: /app
+    command: ["python", "rewrite_proxy.py"]
