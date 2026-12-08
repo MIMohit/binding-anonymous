@@ -1,0 +1,145 @@
+{
+ "bedge": {
+  "sources": [
+   "ngx-aspnet-ovoff",
+   "ngx-aspnet-ovon",
+   "ngx-express-ovoff",
+   "ngx-express-ovon",
+   "ngx-fastapi-ovoff",
+   "ngx-fastapi-ovon",
+   "ngx-spring-ovoff",
+   "ngx-spring-ovon"
+  ],
+  "residual_by_class": {
+   "G1-query": 40,
+   "G1-query(frag-in-query)": 2,
+   "G1-body": 62,
+   "G1-override": 31,
+   "G2-#": 22,
+   "G2-dot": 12
+  },
+  "residual_all": 169,
+  "witnesses": 169,
+  "new_hits_on_baseline": 0,
+  "baseline_fail": 0,
+  "baseline_n": 136
+ },
+ "da": {
+  "sources": [
+   "ngx-aspnet-ovoff",
+   "ngx-aspnet-ovon",
+   "ngx-express-ovoff",
+   "ngx-express-ovon",
+   "ngx-fastapi-ovoff",
+   "ngx-fastapi-ovon",
+   "ngx-spring-ovoff",
+   "ngx-spring-ovon"
+  ],
+  "residual_by_class": {
+   "G1-query": 40,
+   "G1-query(frag-in-query)": 2,
+   "G1-body": 62,
+   "G1-override": 0,
+   "G2-#": 0,
+   "G2-dot": 0
+  },
+  "residual_all": 104,
+  "witnesses": 169,
+  "new_hits_on_baseline": 0,
+  "baseline_fail": 8,
+  "baseline_n": 136
+ },
+ "db": {
+  "sources": [
+   "ngx-aspnet-ovoff",
+   "ngx-aspnet-ovon",
+   "ngx-express-ovoff",
+   "ngx-express-ovon",
+   "ngx-fastapi-ovoff",
+   "ngx-fastapi-ovon",
+   "ngx-spring-ovoff",
+   "ngx-spring-ovon"
+  ],
+  "residual_by_class": {
+   "G1-query": 40,
+   "G1-query(frag-in-query)": 2,
+   "G1-body": 62,
+   "G1-override": 0,
+   "G2-#": 0,
+   "G2-dot": 0
+  },
+  "residual_all": 104,
+  "witnesses": 169,
+  "new_hits_on_baseline": 0,
+  "baseline_fail": 8,
+  "baseline_n": 136
+ },
+ "dapm": {
+  "sources": [
+   "ngx-aspnet-ovoff",
+   "ngx-aspnet-ovon",
+   "ngx-express-ovoff",
+   "ngx-express-ovon",
+   "ngx-fastapi-ovoff",
+   "ngx-fastapi-ovon",
+   "ngx-spring-ovoff",
+   "ngx-spring-ovon"
+  ],
+  "residual_by_class": {
+   "G1-query": 40,
+   "G1-query(frag-in-query)": 2,
+   "G1-body": 62,
+   "G1-override": 0,
+   "G2-#": 0,
+   "G2-dot": 12
+  },
+  "residual_all": 116,
+  "witnesses": 169,
+  "new_hits_on_baseline": 0,
+  "baseline_fail": 0,
+  "baseline_n": 136
+ },
+ "dbpm": {
+  "sources": [
+   "ngx-aspnet-ovoff",
+   "ngx-aspnet-ovon",
+   "ngx-express-ovoff",
+   "ngx-express-ovon",
+   "ngx-fastapi-ovoff",
+   "ngx-fastapi-ovon",
+   "ngx-spring-ovoff",
+   "ngx-spring-ovon"
+  ],
+  "residual_by_class": {
+   "G1-query": 40,
+   "G1-query(frag-in-query)": 2,
+   "G1-body": 62,
+   "G1-override": 0,
+   "G2-#": 0,
+   "G2-dot": 0
+  },
+  "residual_all": 104,
+  "witnesses": 169,
+  "new_hits_on_baseline": 0,
+  "baseline_fail": 0,
+  "baseline_n": 136
+ },
+ "hitset_identical": {
+  "dapm:ngx-fastapi-ovoff": false,
+  "dbpm:ngx-fastapi-ovoff": true,
+  "dapm:ngx-fastapi-ovon": false,
+  "dbpm:ngx-fastapi-ovon": true,
+  "dapm:ngx-express-ovoff": false,
+  "dbpm:ngx-express-ovoff": true,
+  "dapm:ngx-express-ovon": false,
+  "dbpm:ngx-express-ovon": true,
+  "dapm:ngx-spring-ovoff": false,
+  "dbpm:ngx-spring-ovoff": true,
+  "dapm:ngx-spring-ovon": false,
+  "dbpm:ngx-spring-ovon": true,
+  "dapm:ngx-aspnet-ovoff": true,
+  "dbpm:ngx-aspnet-ovoff": true,
+  "dapm:ngx-aspnet-ovon": true,
+  "dbpm:ngx-aspnet-ovon": true
+ }
+}

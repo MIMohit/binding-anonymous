@@ -1,0 +1,17 @@
+# (full handler): as Dockerfile, plus @modelcontextprotocol/node (toNodeHandler); runs server-full.
+FROM node:24-slim
+ENV CI=1
+RUN apt-get update && apt-get install -y --no-install-recommends patch && rm -rf /var/lib/apt/lists/*
+RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
+WORKDIR /repo
+COPY . /repo
+ARG APPLY_FIX=0
+RUN if [ "$APPLY_FIX" = "1" ]; then echo "APPLYING FIX" && patch -p1 < /repo/fix.diff; else echo "BASELINE (no fix)"; fi
+RUN pnpm install --no-frozen-lockfile --ignore-scripts
+RUN pnpm --filter @modelcontextprotocol/core --filter @modelcontextprotocol/core-internal \
+         --filter @modelcontextprotocol/server --filter @modelcontextprotocol/express \
+         --filter @modelcontextprotocol/node build
+WORKDIR /repo/examples/w24-dpop-full
+ENV HOST=0.0.0.0 PORT=3001 FIX_MODE=off AS_PUB_JWK=/keys/as_pub.jwk
+EXPOSE 3001
+CMD ["node","server.mjs"]

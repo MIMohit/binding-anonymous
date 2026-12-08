@@ -1,0 +1,8 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+# private test keys are generated locally, never committed
+harness/keys/*.jwk
+!harness/keys/*pub.jwk

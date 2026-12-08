@@ -1,0 +1,8 @@
+{
+  "name": "libcheck",
+  "private": true,
+  "type": "module",
+  "description": "B1 (fragment) check against a real DPoP resource-server library",
+  "dependencies": { "oauth4webapi": "3.8.9", "jose": "5.10.0" },
+  "scripts": { "b1": "node b1_oauth4webapi.mjs" }
+}

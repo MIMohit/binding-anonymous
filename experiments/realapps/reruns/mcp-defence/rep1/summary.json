@@ -1,0 +1,20 @@
+{
+  "honest": {
+    "executed": 8,
+    "gate_denies": 0,
+    "verifier_denies": 0,
+    "n": 8
+  },
+  "attack_keephdr": {
+    "executed": 1,
+    "gate_denies": 7,
+    "verifier_denies": 0,
+    "n": 8
+  },
+  "attack_rewrite": {
+    "executed": 1,
+    "gate_denies": 0,
+    "verifier_denies": 7,
+    "n": 8
+  }
+}

@@ -1,0 +1,14 @@
+Container: w24-lib-godpop  (golang:1.22, mem 1g)
+Library: github.com/AxisCommunications/go-dpop v1.1.2 (+ golang-jwt/jwt v5.2.1)
+Verifier API: dpop.Parse(tokenString, httpMethod, *url.URL, opts) then Proof.Validate(athBytes, boundToken)
+How URI obtained: CALLER-SUPPLIED *url.URL (net/http r.URL). Parse sets httpURL.RawQuery="" and
+                  httpURL.Fragment="" (RFC 9449 §4.3 point 9) then compares httpURL.String()==htu.
+                  => RFC-conformant: fragment stripped before compare.
+
+go-dpop v1.1.2  golang-jwt/jwt v5.2.1
+control same  (proof /r/1, request /r/1)     : ACCEPTED   (proof htu=https://api.test/r/1  request url=https://api.test/r/1)
+B1 fragment   (proof /r/1, request /r/1#/sub): ACCEPTED   (proof htu=https://api.test/r/1  request url=https://api.test/r/1#/sub)
+control other (proof /r/1, request /r/2#/sub): REJECTED   invalid_dpop_proof
+incorrect http target   (proof htu=https://api.test/r/1  request url=https://api.test/r/2#/sub)
+
+RESULT: {"same_path":"ACCEPTED","b1_fragment":"ACCEPTED","other_path":"REJECTED"}

@@ -1,0 +1,6 @@
+oauth4webapi 3.8.9  jose 5.10.0
+B1 fragment   (proof /r/1, request /r/1#/sub): ACCEPTED  sub=alice  (proof htu=https://api.test/r/1  request target=/r/1#/sub)
+control same  (proof /r/1, request /r/1)     : ACCEPTED  sub=alice  (proof htu=https://api.test/r/1  request target=/r/1)
+control other (proof /r/1, request /r/2#/sub): REJECTED  DPoP Proof htu mismatch  [OAUTH_JWT_CLAIM_COMPARISON_FAILED]
+
+RESULT: {"b1_fragment":"ACCEPTED","same_path":"ACCEPTED","other_path":"REJECTED"}

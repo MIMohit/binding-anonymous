@@ -1,0 +1,35 @@
+name: x2-envoygrpc
+services:
+  backend:
+    build: .
+    image: x2-bank-grpc:latest
+    pull_policy: never
+    container_name: x2-envoygrpc-backend
+    mem_limit: 256m
+  verifier:
+    image: bh-verifier:latest
+    pull_policy: never
+    container_name: x2-envoygrpc-verifier
+    mem_limit: 256m
+    environment:
+      HTU_CANON: "rfc3986"
+      JTI_CACHE: "off"
+      IAT_WINDOW: "600"
+      VIEW_MAC: "off"
+      AS_PUB_JWK: "/keys/as_pub.jwk"
+      LOG_PATH: "/logs/verifier.jsonl"
+    volumes:
+      - ${BH_ROOT}/harness/keys:/keys:ro
+      - ./logs:/logs
+  envoy:
+    image: envoyproxy/envoy:v1.39.6
+    pull_policy: never
+    container_name: x2-envoygrpc-envoy
+    mem_limit: 256m
+    depends_on: [backend, verifier]
+    ports:
+      - "127.0.0.1:19030:8000"
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - ./proto/bank.pb:/etc/envoy/bank.pb:ro
+    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--log-level", "info"]

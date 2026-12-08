@@ -1,0 +1,7 @@
+# Throwaway: replace `edge` with a python echo that prints the forwarded body. Capture only.
+services:
+  edge:
+    image: python:3.12-alpine
+    volumes:
+      - ./capture/echo.py:/echo.py:ro
+    command: ["python", "/echo.py"]

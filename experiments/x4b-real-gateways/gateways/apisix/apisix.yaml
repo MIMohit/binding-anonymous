@@ -1,0 +1,19 @@
+# APISIX standalone route: forward everything to the X4 forward-auth edge, applying the STOCK
+# `body-transformer` plugin to the REQUEST body only. The documented request template decodes the
+# JSON body and adds one top-level field (`_gw`), then re-encodes -- the plugin's documented
+# "transform the request body" behaviour. It does NOT recompute Content-Digest (stock, not
+# digest-aware), so the body-holding hop downstream sees bytes that differ from what the client signed.
+# pass_host: pass keeps the client's Host (api.bench.test) so the edge's DPoP htu check still matches.
+routes:
+  - uri: /*
+    plugins:
+      body-transformer:
+        request:
+          input_format: json
+          template: '{% local cjson = require("cjson.safe"); local b = cjson.decode(_body); if type(b) == "table" then b["_gw"] = "apisix-x4b" end %}{* cjson.encode(b) *}'
+    upstream:
+      type: roundrobin
+      pass_host: pass
+      nodes:
+        "edge:8000": 1
+#END

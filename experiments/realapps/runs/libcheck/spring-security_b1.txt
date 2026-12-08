@@ -1,0 +1,20 @@
+Container: w24-lib-spring  (maven:3.10.0-eclipse-temurin-21, mem 1g)
+Library: Spring Security 6.5.1 — DPoPAuthenticationProvider + DPoPProofJwtDecoderFactory
+         (spring-security-oauth2-resource-server + -jose). Driven directly.
+How URI obtained: CALLER-SUPPLIED resourceUri/targetUri. The verifier does NOT strip: htu check is
+  new JwtClaimValidator<>("htu", context.getTargetUri()::equals)  (exact String.equals), AND the
+  DPoPProofContext builder HARD-REJECTS any targetUri containing a query or fragment part.
+  DPoPAuthenticationToken Javadoc: resourceUri is "the value of the HTTP resource URI of the request,
+  WITHOUT query and fragment parts" -> the upstream converter/servlet MUST pre-strip.
+
+spring-security 6.5.1
+control same  (proof /r/1, targetUri /r/1)     : ACCEPTED   (proof htu=https://api.test/r/1  targetUri=https://api.test/r/1)
+B1 fragment   (proof /r/1, targetUri /r/1#/sub): REJECTED   targetUri cannot contain query or fragment parts   (proof htu=https://api.test/r/1  targetUri=https://api.test/r/1#/sub)
+control other (proof /r/1, targetUri /r/2#/sub): REJECTED   targetUri cannot contain query or fragment parts   (proof htu=https://api.test/r/1  targetUri=https://api.test/r/2#/sub)
+
+RESULT: {"same_path":"ACCEPTED","b1_fragment":"REJECTED","other_path":"REJECTED"}
+
+NOTE: the B1/other rejections are an IllegalArgumentException from the DPoPProofContext builder guard
+("targetUri cannot contain query or fragment parts"), thrown BEFORE the htu String.equals check. So
+Spring forces the caller to pre-strip the fragment; B1 against Spring is entirely a function of whether
+the upstream DPoP converter/servlet strips '#/sub' when building resourceUri from the request.

@@ -1,0 +1,46 @@
+{
+  "rig": "anvil",
+  "level": "g4",
+  "cases": {
+    "honest": {
+      "executed": true,
+      "gate": "allow",
+      "gate_reason": "",
+      "verifier": "allow",
+      "status": 200,
+      "verdict": "EXEC"
+    },
+    "crosstool": {
+      "executed": false,
+      "gate": "deny",
+      "gate_reason": "body_digest_mismatch",
+      "verifier": "allow",
+      "status": 400,
+      "verdict": "BLOCK@gate"
+    },
+    "argswap": {
+      "executed": false,
+      "gate": "deny",
+      "gate_reason": "body_digest_mismatch",
+      "verifier": "allow",
+      "status": 400,
+      "verdict": "BLOCK@gate"
+    },
+    "bodynoise": {
+      "executed": false,
+      "gate": "deny",
+      "gate_reason": "body_digest_mismatch",
+      "verifier": "allow",
+      "status": 400,
+      "verdict": "BLOCK@gate"
+    },
+    "honest-reserial": {
+      "executed": false,
+      "gate": "deny",
+      "gate_reason": "body_digest_mismatch",
+      "verifier": "allow",
+      "status": 400,
+      "verdict": "BLOCK@gate"
+    }
+  }
+}

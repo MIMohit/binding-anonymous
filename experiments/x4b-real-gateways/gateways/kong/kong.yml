@@ -1,0 +1,21 @@
+# Kong OSS (DB-less declarative) as the front gateway. The STOCK `request-transformer` plugin's
+# documented `add.body` adds one field (`_gw`) to the request body. For application/json bodies Kong
+# decodes, adds the field, and re-encodes (not digest-aware -> Content-Digest left untouched), so the
+# downstream body-holding hop receives bytes differing from what the client signed. preserve_host keeps
+# the client Host (api.bench.test) so the edge's DPoP htu check still matches. If request-transformer
+# turns out NOT to rewrite the JSON-RPC body for this content type, that is reported as a finding.
+_format_version: "3.0"
+services:
+  - name: edge
+    url: http://edge:8000
+    routes:
+      - name: all
+        paths: ["/"]
+        strip_path: false
+        preserve_host: true
+    plugins:
+      - name: request-transformer
+        config:
+          add:
+            body:
+              - "_gw:kong-x4b"

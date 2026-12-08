@@ -1,0 +1,100 @@
+{
+ "1-replica": {
+  "jti": "06ac3e2d-30f8-437d-8688-a8a596b3e8b7",
+  "attempts": [
+   {
+    "status": 200,
+    "decision": "allow",
+    "reason": null,
+    "attempt": 1,
+    "role": "honest"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 2,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 3,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 4,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 5,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 6,
+    "role": "replay"
+   }
+  ],
+  "total_accepts": 1,
+  "replay_accepts": 0
+ },
+ "2-replica": {
+  "jti": "63246f37-4293-452d-a035-4d5b801820ce",
+  "attempts": [
+   {
+    "status": 200,
+    "decision": "allow",
+    "reason": null,
+    "attempt": 1,
+    "role": "honest"
+   },
+   {
+    "status": 200,
+    "decision": "allow",
+    "reason": null,
+    "attempt": 2,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 3,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 4,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 5,
+    "role": "replay"
+   },
+   {
+    "status": 401,
+    "decision": "deny",
+    "reason": "jti_replay",
+    "attempt": 6,
+    "role": "replay"
+   }
+  ],
+  "total_accepts": 2,
+  "replay_accepts": 1
+ }
+}

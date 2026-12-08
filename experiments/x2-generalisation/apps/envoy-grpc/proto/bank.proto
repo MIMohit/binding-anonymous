@@ -1,0 +1,17 @@
+syntax = "proto3";
+package bank;
+
+// Two unary RPCs. Under Envoy grpc_json_transcoder auto_mapping, each maps to its own
+// HTTP path: POST /bank.Bank/GetBalance and POST /bank.Bank/ResetAll. The method selector
+// is therefore in the URL PATH (htu covers it), not the body.
+service Bank {
+  rpc GetBalance (GetBalanceRequest) returns (BalanceReply) {}
+  rpc ResetAll (ResetRequest) returns (BalanceReply) {}
+}
+
+message GetBalanceRequest {}
+message ResetRequest {}
+message BalanceReply {
+  int32 balance = 1;
+  string note = 2;
+}

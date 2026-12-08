@@ -1,0 +1,2316 @@
+{
+  "cases": {
+    "canonical": {
+      "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+      "sent_len": 60,
+      "note": "baseline compact JSON, Content-Length"
+    },
+    "reordered_keys": {
+      "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+      "sent_len": 60,
+      "note": "same object, keys permuted"
+    },
+    "odd_whitespace": {
+      "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+      "sent_len": 80,
+      "note": "irregular whitespace / tabs / newlines"
+    },
+    "unicode_escapes": {
+      "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+      "sent_len": 53,
+      "note": "JSON \\uXXXX escapes incl. surrogate pair"
+    },
+    "big_numbers": {
+      "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+      "sent_len": 111,
+      "note": "large int / high-precision / exp / tiny decimal"
+    },
+    "nested": {
+      "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+      "sent_len": 63,
+      "note": "deeply nested objects and arrays"
+    },
+    "chunked": {
+      "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+      "sent_len": 60,
+      "note": "canonical body sent with chunked transfer-encoding"
+    },
+    "gzip": {
+      "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+      "sent_len": 74,
+      "note": "canonical body gzipped, Content-Encoding: gzip (entity = gzip bytes)"
+    }
+  },
+  "baseline_direct": {
+    "canonical": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87"
+    },
+    "reordered_keys": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09"
+    },
+    "odd_whitespace": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6"
+    },
+    "unicode_escapes": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928"
+    },
+    "big_numbers": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270"
+    },
+    "nested": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480"
+    },
+    "chunked": {
+      "identical": true,
+      "recv_te": "chunked",
+      "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87"
+    },
+    "gzip": {
+      "identical": true,
+      "recv_te": "",
+      "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373"
+    }
+  },
+  "gateways": {
+    "envoy": {
+      "default": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60",
+              "x-forwarded-proto": "http",
+              "x-request-id": "92e7fe5d-4b20-4391-8157-0c0e984a95fa",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60",
+              "x-forwarded-proto": "http",
+              "x-request-id": "03e05f85-cdc0-478e-8fe2-6363eccb2c0a",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "80",
+              "x-forwarded-proto": "http",
+              "x-request-id": "ac916554-bcd3-499d-b5d3-90b4aa4f8f70",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "53",
+              "x-forwarded-proto": "http",
+              "x-request-id": "529b4ca6-70eb-4a8b-a580-0550755375e1",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "111",
+              "x-forwarded-proto": "http",
+              "x-request-id": "421761c1-2387-4c42-ae6d-01907f79b396",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "63",
+              "x-forwarded-proto": "http",
+              "x-request-id": "7fe15e8a-5329-4550-a12f-53ccce71a99f",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "chunked",
+            "recv_cl": "",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-request-id": "c08564e6-1dcb-4b0a-ae75-4bf4d15d79dd",
+              "x-envoy-expected-rq-timeout-ms": "10000",
+              "transfer-encoding": "chunked"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip",
+              "content-length": "74",
+              "x-forwarded-proto": "http",
+              "x-request-id": "5de722f5-6bf3-423a-b030-3fb0911a1227",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          }
+        }
+      },
+      "recommended": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "31987b1c-f656-48e5-9eb9-c805c9b50fb7",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "d0835141-224d-4d06-ae55-2b9db12ab1ab",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "80",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "d011910d-1ea8-4168-be4e-317d006be23b",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "53",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "808970a5-d220-44a2-9bd4-a78a8b8c9fb6",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "111",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "3b9cc651-ce94-4908-9219-b44eed564fc1",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "63",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "ec0bb886-d5df-4ade-9ebc-3aea46fd97d7",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "chunked",
+            "recv_cl": "",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "9a18d85c-0191-4700-ab6e-c72bb3a1e699",
+              "x-envoy-expected-rq-timeout-ms": "10000",
+              "transfer-encoding": "chunked"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip",
+              "content-length": "74",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-envoy-external-address": "192.168.65.1",
+              "x-request-id": "f7353984-b721-48c9-8b5c-f76ab2007c9a",
+              "x-envoy-expected-rq-timeout-ms": "10000"
+            }
+          }
+        }
+      }
+    },
+    "traefik": {
+      "default": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "60",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "60",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "80",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "53",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "111",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "63",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "chunked",
+            "recv_cl": "",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "transfer-encoding": "chunked",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "74",
+              "accept": "*/*",
+              "content-encoding": "gzip",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "7db6113977fa",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          }
+        }
+      },
+      "recommended": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "60",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "60",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "80",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "53",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "111",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "63",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "chunked",
+            "recv_cl": "",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "transfer-encoding": "chunked",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "content-length": "74",
+              "accept": "*/*",
+              "content-encoding": "gzip",
+              "content-type": "application/json",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701",
+              "x-forwarded-proto": "http",
+              "x-forwarded-server": "eeb3c112453a",
+              "x-real-ip": "192.168.65.1",
+              "accept-encoding": "gzip"
+            }
+          }
+        }
+      }
+    },
+    "nginx": {
+      "default": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "80",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "53",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "111",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "63",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "executor:8080",
+              "content-length": "74",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip"
+            }
+          }
+        }
+      },
+      "recommended": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "80",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "53",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "111",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "63",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "content-length": "74",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip"
+            }
+          }
+        }
+      }
+    },
+    "kong": {
+      "default": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "b7a54e2ef1b94b228f838a53aa24c91d",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "153b8c594beb2676da767c3c983b6b34",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "639def63b01c70195a57e461c82e717f",
+              "content-length": "80",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "cccc4a7ad77aca4fc058de213ff24734",
+              "content-length": "53",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "1b0d744284a2c1117348807e2af92038",
+              "content-length": "111",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "d5bb186032b0670785d1ff45c859ab76",
+              "content-length": "63",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "89bc9b470d076e2637bd1955fe24ed35",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "executor:8080",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "5d1481294c0b376689f71e0d15bacf57",
+              "content-length": "74",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip"
+            }
+          }
+        }
+      },
+      "recommended": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "b94ebf4f48422c3118ad760bf11b8f77",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "e8970766a360fa7379a70c095d452c2f",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "3eb6404fbcda71256cd4ca397fd8074e",
+              "content-length": "80",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "87d7aa39d0777c00ad94a8353f40be2f",
+              "content-length": "53",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "405c5e7c09da5e7c41fd375bd958736b",
+              "content-length": "111",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "e70cee09aea5f419f5999170c8b0ec0c",
+              "content-length": "63",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "ab5fae78afe2611bc69e9727a123c862",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "via": "1.1 kong/3.9.5",
+              "host": "127.0.0.1:18701",
+              "connection": "keep-alive",
+              "x-forwarded-for": "192.168.65.1",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1",
+              "x-forwarded-port": "8000",
+              "x-forwarded-path": "/api/echo",
+              "x-real-ip": "192.168.65.1",
+              "x-kong-request-id": "50eff45ac2b3664e09ae730e093eb42a",
+              "content-length": "74",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip"
+            }
+          }
+        }
+      }
+    },
+    "apisix": {
+      "default": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "80",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "53",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "111",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "63",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "74",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          }
+        }
+      },
+      "recommended": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "80",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "53",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "111",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "63",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "60",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "x-real-ip": "192.168.65.1",
+              "x-forwarded-for": "192.168.65.1",
+              "content-length": "74",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip",
+              "x-forwarded-proto": "http",
+              "x-forwarded-host": "127.0.0.1:18701",
+              "x-forwarded-port": "18701"
+            }
+          }
+        }
+      }
+    },
+    "haproxy": {
+      "default": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "80"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "53"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "111"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "63"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "chunked",
+            "recv_cl": "",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "transfer-encoding": "chunked"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip",
+              "content-length": "74"
+            }
+          }
+        }
+      },
+      "recommended": {
+        "ready": true,
+        "cases": {
+          "canonical": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60"
+            }
+          },
+          "reordered_keys": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "recv_sha256": "380213c664b6a00799a3c78fbf361b28b28d69e1dbb43e937fd6bed0cf521f09",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "",
+            "recv_cl": "60",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "60"
+            }
+          },
+          "odd_whitespace": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "recv_sha256": "8393b41d4924ca7b95883d7df2f4c2df73f6d5c74ebe07469a3e80ad5a1185e6",
+            "sent_len": 80,
+            "recv_len": 80,
+            "recv_te": "",
+            "recv_cl": "80",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "80"
+            }
+          },
+          "unicode_escapes": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "recv_sha256": "a3008bb4bef4cfe76aca9e16332d38f345bbe9ae95ec1e1ff68b3e10141f9928",
+            "sent_len": 53,
+            "recv_len": 53,
+            "recv_te": "",
+            "recv_cl": "53",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "53"
+            }
+          },
+          "big_numbers": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "recv_sha256": "6aca1967145433acbe0bb9f1ccc98ad08d0650da939c3c44b710c0f7e9e32270",
+            "sent_len": 111,
+            "recv_len": 111,
+            "recv_te": "",
+            "recv_cl": "111",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "111"
+            }
+          },
+          "nested": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "recv_sha256": "aac1c7862b89e92ddfcdc4a1efda70725788ac0f268b7e8677e594372629c480",
+            "sent_len": 63,
+            "recv_len": 63,
+            "recv_te": "",
+            "recv_cl": "63",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-length": "63"
+            }
+          },
+          "chunked": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "recv_sha256": "b9f44c64101d0c39d9a99fee76eb0da58250f7e37993505627c3f86eb0c43c87",
+            "sent_len": 60,
+            "recv_len": 60,
+            "recv_te": "chunked",
+            "recv_cl": "",
+            "recv_ce": "",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "transfer-encoding": "chunked"
+            }
+          },
+          "gzip": {
+            "ok": true,
+            "identical": true,
+            "sent_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "recv_sha256": "7b8c34526c67a73c1051bb3b129adafbc09d8b78d7bd88aa43d12dff4ce10373",
+            "sent_len": 74,
+            "recv_len": 74,
+            "recv_te": "",
+            "recv_cl": "74",
+            "recv_ce": "gzip",
+            "recv_headers": {
+              "host": "127.0.0.1:18701",
+              "user-agent": "curl/8.7.1",
+              "accept": "*/*",
+              "content-type": "application/json",
+              "content-encoding": "gzip",
+              "content-length": "74"
+            }
+          }
+        }
+      }
+    }
+  }
+}

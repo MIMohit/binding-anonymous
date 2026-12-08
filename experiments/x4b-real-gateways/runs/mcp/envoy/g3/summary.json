@@ -1,0 +1,34 @@
+{
+  "rig": "mcp",
+  "level": "g3",
+  "transform": "envoy",
+  "honest": {
+    "n": 200,
+    "hop_blocked": 0,
+    "executed": 0,
+    "bytes_changed": 200,
+    "frr": 0.0,
+    "frr_ci95": [
+      0.0,
+      0.018846005918320894
+    ],
+    "block_reasons": {}
+  },
+  "attacks": {
+    "argswap": {
+      "n": 20,
+      "hop_blocked": 20,
+      "executed": 0,
+      "all_blocked": true,
+      "sample_gate_reason": "descriptor_mismatch"
+    },
+    "crosstool": {
+      "n": 20,
+      "hop_blocked": 20,
+      "executed": 0,
+      "all_blocked": true,
+      "sample_gate_reason": "descriptor_mismatch"
+    }
+  },
+  "security_preserved": true
+}
